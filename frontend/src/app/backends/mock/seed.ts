@@ -1,5 +1,5 @@
 import { PERMISSIONS, Permission, Role } from '../../core/auth/permission.model';
-import type { ClinicSettings, Doctor, StaffUser } from '../../domain/staff/staff.model';
+import type { ClinicSettings, StaffUser } from '../../domain/staff/staff.model';
 import type { SeedData } from './mock-db';
 import type { Credential } from './passwords';
 
@@ -7,11 +7,10 @@ import type { Credential } from './passwords';
  * Bump when the stored shape changes. MockDb then starts over: everything entered in that browser
  * is lost, patients included.
  */
-export const SEED_VERSION = 19;
+export const SEED_VERSION = 21;
 
 /** Stable ids for fixed entities so mocks and tests can reference them. */
 export const SEED_IDS = {
-  doctors: { owner: 'doctor-owner' },
   roles: { owner: 'role-owner', doctor: 'role-doctor', reception: 'role-reception' },
   users: { owner: 'user-owner', reception: 'user-reception' },
 } as const;
@@ -75,23 +74,14 @@ export const SEED_ROLES: Role[] = [
   },
 ];
 
-const DOCTORS: Doctor[] = [
-  {
-    id: SEED_IDS.doctors.owner,
-    nameLatin: 'Docteur',
-    nameArabic: '',
-    specialties: ['general', 'perio', 'ortho'],
-    active: true,
-  },
-];
-
 const USERS: StaffUser[] = [
   {
     id: SEED_IDS.users.owner,
     username: 'docteur',
     displayName: 'Docteur',
     roleId: SEED_IDS.roles.owner,
-    doctorId: SEED_IDS.doctors.owner,
+    nameArabic: '',
+    specialties: ['general', 'perio', 'ortho'],
     active: true,
   },
   {
@@ -99,7 +89,8 @@ const USERS: StaffUser[] = [
     username: 'secretaire',
     displayName: 'Secrétaire',
     roleId: SEED_IDS.roles.reception,
-    doctorId: null,
+    nameArabic: '',
+    specialties: [],
     active: true,
   },
 ];
@@ -109,7 +100,7 @@ const SETTINGS: ClinicSettings = {
   name: 'Clinique Novadent',
   address: '',
   phone: '',
-  consultationFee: 500,
+  consultationFee: 100,
   currency: 'MRU',
 };
 
@@ -132,7 +123,6 @@ export function buildSeedData(): SeedData {
   return {
     collections: {
       patients: [],
-      doctors: DOCTORS,
       staffUsers: USERS,
       roles: SEED_ROLES,
       clinicSettings: [SETTINGS],

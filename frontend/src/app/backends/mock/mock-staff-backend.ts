@@ -7,7 +7,7 @@ import {
   ROLE_PERMISSIONS,
   Role,
   USER_PERMISSIONS,
-  runsConsultations,
+  isDoctor,
   withRequired,
 } from '../../core/auth/permission.model';
 import { SPECIALTIES } from '../../domain/dossiers/dossier.model';
@@ -15,7 +15,6 @@ import { StaffBackend } from '../../domain/staff/staff-backend';
 import {
   ClinicSettings,
   Doctor,
-  DoctorProfile,
   MIN_PASSWORD_LENGTH,
   StaffUser,
   USERNAME_PATTERN,
@@ -46,8 +45,30 @@ export class MockStaffBackend extends StaffBackend {
     });
   }
 
+  /** Today's doctors, plus anyone still named on a record so old visits keep their name. */
   listDoctors(): Observable<Doctor[]> {
-    return respond(() => this.db.collection<Doctor>('doctors').all());
+    return respond(() => {
+      const named = new Set(
+        (['dossiers', 'consultations', 'appointments', 'chartEntries'] as const).flatMap((c) =>
+          this.db
+            .collection<{ id: string; doctorId: string | null }>(c)
+            .all()
+            .map((r) => r.doctorId),
+        ),
+      );
+      const roles = this.db.collection<Role>('roles');
+      return this.users()
+        .all()
+        .filter((u) => isDoctor(u, roles.get(u.roleId)) || named.has(u.id))
+        .sort((a, b) => a.displayName.localeCompare(b.displayName))
+        .map((u) => ({
+          id: u.id,
+          nameLatin: doctorName(u.displayName),
+          nameArabic: u.nameArabic,
+          specialties: u.specialties,
+          active: isDoctor(u, roles.get(u.roleId)),
+        }));
+    });
   }
 
   listRoles(): Observable<Role[]> {
@@ -69,15 +90,12 @@ export class MockStaffBackend extends StaffBackend {
         if (existing.locked) throw new BackendError('forbidden', { permission: 'role.update' });
         this.requireGrantable(session, existing.permissions);
       }
-      const saved = roles.upsert({
+      return roles.upsert({
         ...role,
         id: role.id ?? newId(),
         builtIn: role.id ? role.builtIn : false,
         locked: false,
       });
-      for (const u of this.users().where((x) => x.roleId === saved.id))
-        this.users().update(u.id, { doctorId: this.syncDoctor(u, saved) });
-      return saved;
     });
   }
 
@@ -99,11 +117,7 @@ export class MockStaffBackend extends StaffBackend {
     });
   }
 
-  saveUser(
-    user: UserInput,
-    password: string | null,
-    doctor: DoctorProfile | null,
-  ): Observable<StaffUser> {
+  saveUser(user: UserInput, password: string | null): Observable<StaffUser> {
     return respondAsync(async () => {
       const session = this.auth.require(user.id ? 'user.update' : 'user.create');
       if (user.id && password !== null) this.auth.require('user.password');
@@ -130,34 +144,13 @@ export class MockStaffBackend extends StaffBackend {
         const credential = await createCredential(id, password);
         this.db.collection<Credential>('credentials').upsert(credential);
       }
-      const saved: StaffUser = { ...user, id, doctorId: existing?.doctorId ?? null };
-      return this.users().upsert({ ...saved, doctorId: this.syncDoctor(saved, role, doctor) });
+      const specialties = SPECIALTIES.filter((s) => user.specialties.includes(s));
+      return this.users().upsert({ ...user, id, nameArabic: user.nameArabic.trim(), specialties });
     });
   }
 
   private users() {
     return this.db.collection<StaffUser>('staffUsers');
-  }
-
-  /**
-   * Keeps the doctor record in step with the account and returns its id. Stopping to practise only
-   * switches it off: past visits still point to it. `profile` undefined keeps what is recorded.
-   */
-  private syncDoctor(user: StaffUser, role: Role, profile?: DoctorProfile | null): string | null {
-    const doctors = this.db.collection<Doctor>('doctors');
-    const current = user.doctorId ? doctors.get(user.doctorId) : undefined;
-    const practises = runsConsultations(role) && (!role.locked || !!profile);
-    if (!practises) {
-      if (current?.active) doctors.update(current.id, { active: false });
-      return user.doctorId;
-    }
-    return doctors.upsert({
-      id: current?.id ?? newId(),
-      nameLatin: doctorName(user.displayName),
-      nameArabic: (profile?.nameArabic ?? current?.nameArabic ?? '').trim(),
-      specialties: SPECIALTIES.filter((s) => (profile ?? current)?.specialties.includes(s)),
-      active: user.active,
-    }).id;
   }
 
   /** Nobody hands out, or manages, more rights than they hold themselves. */

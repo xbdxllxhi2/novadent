@@ -1,19 +1,20 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthBackend } from '../../core/auth/auth-backend';
 import type { AuthSession } from '../../core/auth/permission.model';
-import { notImplemented } from './not-implemented';
+import { Api } from './api';
 
-/** Will complete the Keycloak OIDC flow and resolve the session from the staff directory. */
 @Injectable({ providedIn: 'root' })
 export class RemoteAuthBackend extends AuthBackend {
-  login(): Observable<AuthSession> {
-    return notImplemented('AuthBackend.login');
+  private readonly api = inject(Api);
+
+  login(username: string, password: string): Observable<AuthSession> {
+    return this.api.post('/session', { username, password });
   }
   restore(): Observable<AuthSession | null> {
-    return notImplemented('AuthBackend.restore');
+    return this.api.get('/session');
   }
   logout(): Observable<void> {
-    return notImplemented('AuthBackend.logout');
+    return this.api.delete('/session');
   }
 }

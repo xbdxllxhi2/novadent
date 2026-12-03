@@ -23,14 +23,16 @@ Arabic script. Roles are named bundles of permissions; code checks permissions, 
   doctor in charge, who alone can set or change it. The desk collects against the total.
 - **Settings are admin-only**: each `/settings` page has its own permission (`settings.clinic`,
   `user.*`, `role.*`; see `features/settings/settings-links.ts`); there is no read-only view. The text is large by design, with no size setting.
-- **Accounts**: an admin creates them (Users) with a role and a first password. There is no separate list of
-  doctors: a role with `consultation.write` makes the user a doctor, whose `Doctor` record (what visits point to)
-  the backend creates, renames and switches off with the account, never deletes. Only the Owner role (locked) may
-  hold it without practising, and then acts on anyone's visits (`actsFor`). Rules enforced by the mock backend: unique usernames, 8+ characters, nobody grants or edits more
+- **Accounts**: an admin creates them (Users) with a role and a first password. **A doctor is an active account
+  whose role holds `consultation.write`**, nothing else (no doctor table, no flag; the Owner holds every
+  permission, so practises). Visits, fiches, appointments and chart entries point to that account (`doctorId`),
+  and a doctor works on their own only (`actsFor` / `policy.works_on`). `/doctors` lists today's doctors plus anyone
+  still named on a record, so a former doctor's name stays on old visits. A manager who does not treat patients
+  gets a role without the clinical permissions. Rules enforced by the mock backend: unique usernames, 8+ characters, nobody grants or edits more
   rights than they hold, nobody changes their own role or switches themselves off. The mock keeps PBKDF2
   hashes in `credentials` (`backends/mock/passwords.ts`); there is no sign-in
   without a password.
-  In production Keycloak owns passwords.
+  The API signs a JWT, kept in an `HttpOnly` cookie, and stores Argon2 hashes (the user chose this over Keycloak).
 - **Historique** (`/history`): every visit, filtered by patient, period, doctor and payment (filters live in the
   URL). It is where the desk collects what is still owed from past days.
 - **Receipts**: each payment is a `Payment` in `Consultation.payments` with its own number (`R-000001`) and the
@@ -54,12 +56,13 @@ Arabic script. Roles are named bundles of permissions; code checks permissions, 
 
 ## Layout
 
-- `frontend/` : Angular 21 app. Currently the only part that exists. Built against mock backends.
+- `frontend/` : Angular 21 app, on the mock backends or on the API (`environment.backend`).
   Also holds the `Dockerfile`, `nginx.conf`, `security-headers.inc` and `runtime-config.sh`.
 - `charts/novadent-frontend/` : Helm chart (image tag required, `config.backend` mock|remote).
 - `.github/workflows/` : `tests.yml` (format, vitest, build), `publish-image.yml` (GHCR image
   `sha-<short>` on main), `publish-chart.yml` (OCI chart on `charts/**` changes; bump `version`).
-- `backend/` : Spring Boot 4 / Java 21 API (later). `desktop/` : Tauri 2 shell (later).
+- `backend/` : FastAPI + SQLAlchemy 2 + Alembic API (Python 3.12, uv), SQLite today and Postgres later; see its
+  README. Chosen by the user over the earlier Spring Boot plan. Not deployed yet. `desktop/` : Tauri 2 shell (later).
 - Deployment lives in the separate ArgoCD repo `D:\projects\ai assistant project\ai-deploy`
   (`envs/dev/applications/stacks/novadent`, `envs/dev/values/novadent-frontend.yaml`,
   namespace `dev-novadent`, host `novadent.ould-abdellahi.com`).
@@ -99,8 +102,8 @@ Changing `SEED_VERSION` erases everything entered in each browser, patients incl
   `ClinicalBackend`, `AppointmentsBackend`):
   `domain/<ctx>/<x>-backend.ts` is an `abstract class` (the DI token) whose methods return
   `Observable<T>`. `backends/mock/mock-<x>-backend.ts` and `backends/remote/remote-<x>-backend.ts`
-  extend it. `app.config.ts` picks one per seam from `environment.backend`. Remote adapters are
-  stubs until the backend phase.
+  extend it. `app.config.ts` picks one per seam from `environment.backend`. Remote adapters
+  go through `backends/remote/api.ts`, on the same origin as the page (`/api`).
 - **Mock state** lives in `localStorage` under `novadent.mock.<collection>` through
   `backends/mock/mock-db.ts`, seeded by `seed.ts` (fixed data, versioned). Mock backends enforce
   permissions, status transitions and doctor ownership (a doctor only works their own visits)
@@ -155,6 +158,18 @@ Changing `SEED_VERSION` erases everything entered in each browser, patients incl
 - Future Tauri: no `window.open`, no hard reload on deep routes, printing is the
   `/print/prescription/:id` route.
 
+## Conventions (backend)
+
+- The API enforces the same rules as the mock backends, and answers with the same shapes and error codes
+  (`errors.py` / `core/backend-error.ts`). **A rule or a permission changes in three places**: the mock, the API, and a
+  test; `test_accounts.py` compares `permissions.py` with `permission.model.ts`.
+- Portable SQLAlchemy types only. Rows read before being changed are fetched with `find(..., lock=True)`; SQLite
+  takes its write lock at the start of every non-GET request instead (`db.py`).
+- Routes are plain `def` and start with `session.require(...)`. **Every rule beyond the role's permissions lives in
+  `policy.py`** (who is a doctor, ownership, professional secrecy, history, accounts, roles), listed in its
+  docstring and tested in `test_policy.py`. A new rule goes there, never inline in a router.
+- Schema changes go through an Alembic migration.
+
 ## Verifying changes
 
 - `npm test` covers the pure logic (consultation math, text normalization, formats, mock-db,
@@ -173,6 +188,7 @@ Changing `SEED_VERSION` erases everything entered in each browser, patients incl
 ## Commands
 
 ```powershell
+cd backend ; uv run pytest ; uv run uvicorn novadent.main:app --port 8000   # see backend/README.md
 cd frontend
 Copy-Item src/environments/environment.development.ts.example src/environments/environment.development.ts  # once
 npm install

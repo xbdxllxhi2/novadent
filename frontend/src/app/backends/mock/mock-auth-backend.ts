@@ -2,8 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthBackend } from '../../core/auth/auth-backend';
 import { BackendError } from '../../core/backend-error';
-import type { AuthSession, Permission, Role } from '../../core/auth/permission.model';
-import type { Doctor, StaffUser } from '../../domain/staff/staff.model';
+import { AuthSession, Permission, Role, isDoctor } from '../../core/auth/permission.model';
+import type { StaffUser } from '../../domain/staff/staff.model';
 import { MockDb } from './mock-db';
 import { respond, respondAsync } from './latency';
 import { Credential, matches } from './passwords';
@@ -49,6 +49,14 @@ export class MockAuthBackend extends AuthBackend {
     return userId ? this.buildSession(userId) : null;
   }
 
+  /** The account `id` when it is a doctor today (see `isDoctor`), else a validation error. */
+  requireDoctor(id: string): StaffUser {
+    const user = this.db.collection<StaffUser>('staffUsers').get(id);
+    const role = user && this.db.collection<Role>('roles').get(user.roleId);
+    if (!user || !isDoctor(user, role)) throw new BackendError('validation', { field: 'doctorId' });
+    return user;
+  }
+
   /** Throws `unauthenticated` or `forbidden` unless the session holds one of the permissions. */
   require(...anyOf: Permission[]): AuthSession {
     const session = this.current();
@@ -68,12 +76,11 @@ export class MockAuthBackend extends AuthBackend {
     if (!user || !user.active) return null;
     const role = this.db.collection<Role>('roles').get(user.roleId);
     if (!role) return null;
-    const doctor = user.doctorId ? this.db.collection<Doctor>('doctors').get(user.doctorId) : null;
     return {
       user,
       role,
       permissions: [...role.permissions],
-      doctorId: doctor?.active ? doctor.id : null,
+      doctorId: isDoctor(user, role) ? user.id : null,
     };
   }
 }

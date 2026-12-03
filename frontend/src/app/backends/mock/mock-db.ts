@@ -8,7 +8,6 @@ export interface Identified {
 
 export type CollectionName =
   | 'patients'
-  | 'doctors'
   | 'staffUsers'
   | 'roles'
   | 'clinicSettings'
@@ -21,7 +20,6 @@ export type CollectionName =
 
 export const COLLECTION_NAMES: CollectionName[] = [
   'patients',
-  'doctors',
   'staffUsers',
   'roles',
   'clinicSettings',

@@ -1,34 +1,38 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import type { Role } from '../../core/auth/permission.model';
 import { StaffBackend } from '../../domain/staff/staff-backend';
-import type { ClinicSettings, Doctor, StaffUser } from '../../domain/staff/staff.model';
-import { notImplemented } from './not-implemented';
+import type { ClinicSettings, Doctor, StaffUser, UserInput } from '../../domain/staff/staff.model';
+import { Api } from './api';
 
 @Injectable({ providedIn: 'root' })
 export class RemoteStaffBackend extends StaffBackend {
+  private readonly api = inject(Api);
+
   getSettings(): Observable<ClinicSettings> {
-    return notImplemented('StaffBackend.getSettings');
+    return this.api.get('/settings');
   }
-  saveSettings(): Observable<ClinicSettings> {
-    return notImplemented('StaffBackend.saveSettings');
+  saveSettings(settings: ClinicSettings): Observable<ClinicSettings> {
+    return this.api.put('/settings', settings);
   }
   listDoctors(): Observable<Doctor[]> {
-    return notImplemented('StaffBackend.listDoctors');
+    return this.api.get('/doctors');
   }
   listRoles(): Observable<Role[]> {
-    return notImplemented('StaffBackend.listRoles');
+    return this.api.get('/roles');
   }
-  saveRole(): Observable<Role> {
-    return notImplemented('StaffBackend.saveRole');
+  saveRole({ id, name, permissions }: Omit<Role, 'id'> & { id?: string }): Observable<Role> {
+    const body = { name, permissions };
+    return id ? this.api.put(`/roles/${id}`, body) : this.api.post('/roles', body);
   }
-  deleteRole(): Observable<void> {
-    return notImplemented('StaffBackend.deleteRole');
+  deleteRole(id: string): Observable<void> {
+    return this.api.delete(`/roles/${id}`);
   }
   listUsers(): Observable<StaffUser[]> {
-    return notImplemented('StaffBackend.listUsers');
+    return this.api.get('/users');
   }
-  saveUser(): Observable<StaffUser> {
-    return notImplemented('StaffBackend.saveUser');
+  saveUser({ id, ...user }: UserInput, password: string | null): Observable<StaffUser> {
+    const body = { ...user, password };
+    return id ? this.api.put(`/users/${id}`, body) : this.api.post('/users', body);
   }
 }

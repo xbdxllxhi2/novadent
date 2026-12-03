@@ -65,7 +65,7 @@ export const appConfig: ApplicationConfig = {
     MessageService,
     ConfirmationService,
 
-    // Backend seams: one line per bounded context. The remote adapters are stubs until the API exists.
+    // Backend seams: one line per bounded context.
     {
       provide: AuthBackend,
       useFactory: () => (remote ? inject(RemoteAuthBackend) : inject(MockAuthBackend)),

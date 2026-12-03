@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { NotifyService } from '../../core/notify/notify.service';
 import type { Role } from '../../core/auth/permission.model';
 import { StaffBackend } from './staff-backend';
-import type { Doctor, DoctorProfile, StaffUser, UserInput } from './staff.model';
+import type { Doctor, StaffUser, UserInput } from './staff.model';
 
 /** Doctors, roles and users. Doctors are needed on almost every screen. */
 @Injectable({ providedIn: 'root' })
@@ -71,14 +71,9 @@ export class StaffStore {
     });
   }
 
-  saveUser(
-    user: UserInput,
-    password: string | null,
-    doctor: DoctorProfile | null,
-    done?: () => void,
-  ): void {
+  saveUser(user: UserInput, password: string | null, done?: () => void): void {
     this.saving.set(true);
-    this.backend.saveUser(user, password, doctor).subscribe({
+    this.backend.saveUser(user, password).subscribe({
       next: (saved) => {
         this.users.update((list) => upsert(list, saved));
         this.loadCore();

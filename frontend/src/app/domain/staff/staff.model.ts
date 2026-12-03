@@ -11,8 +11,8 @@ export interface ClinicSettings {
 }
 
 /**
- * What visits, fiches and appointments point to. Created and kept in step by the account of a user
- * who runs consultations; switched off, never deleted, so past visits keep their doctor.
+ * A doctor as everyone sees them, derived from their account (`id` is the account's): the accounts
+ * whose role runs consultations, plus anyone still named on a record (`active` false).
  */
 export interface Doctor {
   id: string;
@@ -28,18 +28,13 @@ export interface StaffUser {
   username: string;
   displayName: string;
   roleId: string;
-  /** Their doctor record, kept (inactive) if they stop practising. Set by the backend. */
-  doctorId: string | null;
+  /** Only used while the role runs consultations. */
+  nameArabic: string;
+  specialties: Specialty[];
   active: boolean;
 }
 
-export type UserInput = Omit<StaffUser, 'id' | 'doctorId'> & { id?: string };
-
-/** The part of an account only doctors have. */
-export interface DoctorProfile {
-  nameArabic: string;
-  specialties: Specialty[];
-}
+export type UserInput = Omit<StaffUser, 'id'> & { id?: string };
 
 /** How a user is named on visits and printed documents: `Dr` unless a title is already there. */
 export function doctorName(displayName: string): string {

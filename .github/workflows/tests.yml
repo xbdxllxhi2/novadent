@@ -1,6 +1,6 @@
 name: Tests
 
-# Unit tests only (vitest, jsdom). Browser checks stay a manual Playwright drive.
+# Frontend unit tests (vitest, jsdom) and API tests (pytest). Browser checks stay a manual Playwright drive.
 #
 # `main` is excluded from the push trigger on purpose: Publish image calls this same workflow
 # (workflow_call) before it builds, so main gets exactly one test run.
@@ -46,3 +46,41 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: novadent
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: novadent
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U novadent" --health-interval 5s --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        run: pipx install uv
+
+      - name: Install
+        run: uv sync --locked --extra postgres
+
+      - name: Lint and format check
+        run: uv run ruff check . && uv run ruff format --check .
+
+      - name: Tests on SQLite
+        run: uv run pytest
+
+      # The promise that moving to Postgres is a change of address.
+      - name: The same tests on Postgres
+        run: uv run pytest
+        env:
+          NOVADENT_TEST_DATABASE_URL: postgresql+psycopg://novadent:ci-only@localhost/novadent

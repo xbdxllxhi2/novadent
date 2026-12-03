@@ -27,7 +27,7 @@ export const environment: Environment = {
   // for the mock adapters at container start (BACKEND_MODE=mock), which is how the demo runs
   // before the API exists; anything else means the real backend.
   backend: runtime.backend === 'mock' ? 'mock' : 'remote',
-  apiBaseUrl: runtime.apiBaseUrl || 'http://localhost:8080',
+  apiBaseUrl: runtime.apiBaseUrl || '/api',
   keycloak: {
     issuer: runtime.keycloakIssuer || 'http://localhost:8081/realms/novadent',
     clientId: runtime.keycloakClientId || 'novadent-frontend',

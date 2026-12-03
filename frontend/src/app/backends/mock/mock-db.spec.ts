@@ -10,7 +10,6 @@ describe('MockDb', () => {
     const db = new MockDb();
     expect(db.meta()?.seedVersion).toBe(SEED_VERSION);
     expect(db.collection('roles').all()).toHaveLength(3);
-    expect(db.collection('doctors').all()).toHaveLength(1);
     const users = db.collection('staffUsers').all();
     expect(users).toHaveLength(2);
     for (const u of users) expect(db.collection('credentials').get(u.id)).toBeDefined();

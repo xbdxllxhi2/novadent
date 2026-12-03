@@ -85,9 +85,9 @@ export class PatientsStore {
     });
   }
 
-  update(id: string, patch: Partial<PatientInput>, done?: (patient: Patient) => void): void {
+  update(id: string, input: PatientInput, done?: (patient: Patient) => void): void {
     this.saving.set(true);
-    this.backend.update(id, patch).subscribe({
+    this.backend.update(id, input).subscribe({
       next: (p) => {
         this.saving.set(false);
         if (this.current()?.id === id) this.current.set(p);

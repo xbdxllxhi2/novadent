@@ -1,52 +1,61 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import type { Consultation } from '../../domain/dossiers/consultation.model';
-import type { Dossier } from '../../domain/dossiers/dossier.model';
+import type {
+  Consultation,
+  ConsultationClinicalPatch,
+  ConsultationFilter,
+  ConsultationInput,
+  PaymentInput,
+} from '../../domain/dossiers/consultation.model';
+import type { Dossier, DossierInput, Sheet } from '../../domain/dossiers/dossier.model';
 import { DossiersBackend } from '../../domain/dossiers/dossiers-backend';
-import { notImplemented } from './not-implemented';
+import { Api } from './api';
 
 @Injectable({ providedIn: 'root' })
 export class RemoteDossiersBackend extends DossiersBackend {
-  listDossiers(): Observable<Dossier[]> {
-    return notImplemented('DossiersBackend.listDossiers');
+  private readonly api = inject(Api);
+
+  listDossiers(patientId: string): Observable<Dossier[]> {
+    return this.api.get('/dossiers', { patientId });
   }
-  getDossier(): Observable<Dossier> {
-    return notImplemented('DossiersBackend.getDossier');
+  getDossier(id: string): Observable<Dossier> {
+    return this.api.get(`/dossiers/${id}`);
   }
-  createDossier(): Observable<Dossier> {
-    return notImplemented('DossiersBackend.createDossier');
+  createDossier(input: DossierInput): Observable<Dossier> {
+    return this.api.post('/dossiers', input);
   }
-  updateSheet(): Observable<Dossier> {
-    return notImplemented('DossiersBackend.updateSheet');
+  updateSheet(id: string, sheet: Sheet): Observable<Dossier> {
+    return this.api.put(`/dossiers/${id}/sheet`, sheet);
   }
-  listConsultations(): Observable<Consultation[]> {
-    return notImplemented('DossiersBackend.listConsultations');
+
+  listConsultations(filter: ConsultationFilter): Observable<Consultation[]> {
+    return this.api.get('/consultations', { ...filter });
   }
-  getConsultation(): Observable<Consultation> {
-    return notImplemented('DossiersBackend.getConsultation');
+  getConsultation(id: string): Observable<Consultation> {
+    return this.api.get(`/consultations/${id}`);
   }
-  register(): Observable<Consultation> {
-    return notImplemented('DossiersBackend.register');
+  register(input: ConsultationInput): Observable<Consultation> {
+    return this.api.post('/consultations', input);
   }
-  start(): Observable<Consultation> {
-    return notImplemented('DossiersBackend.start');
+  start(id: string, dossierId: string | null): Observable<Consultation> {
+    return this.api.post(`/consultations/${id}/start`, { dossierId });
   }
-  finish(): Observable<Consultation> {
-    return notImplemented('DossiersBackend.finish');
+  finish(id: string): Observable<Consultation> {
+    return this.api.post(`/consultations/${id}/finish`);
   }
-  cancel(): Observable<Consultation> {
-    return notImplemented('DossiersBackend.cancel');
+  cancel(id: string): Observable<Consultation> {
+    return this.api.post(`/consultations/${id}/cancel`);
   }
-  updateClinical(): Observable<Consultation> {
-    return notImplemented('DossiersBackend.updateClinical');
+  updateClinical(id: string, patch: ConsultationClinicalPatch): Observable<Consultation> {
+    return this.api.patch(`/consultations/${id}/clinical`, patch);
   }
-  setConsultationFee(): Observable<Consultation> {
-    return notImplemented('DossiersBackend.setConsultationFee');
+  setConsultationFee(id: string, amount: number): Observable<Consultation> {
+    return this.api.put(`/consultations/${id}/fee`, { amount });
   }
-  setTreatmentAmount(): Observable<Consultation> {
-    return notImplemented('DossiersBackend.setTreatmentAmount');
+  setTreatmentAmount(id: string, amount: number): Observable<Consultation> {
+    return this.api.put(`/consultations/${id}/treatment`, { amount });
   }
-  recordPayment(): Observable<Consultation> {
-    return notImplemented('DossiersBackend.recordPayment');
+  recordPayment(id: string, input: PaymentInput): Observable<Consultation> {
+    return this.api.post(`/consultations/${id}/payments`, input);
   }
 }

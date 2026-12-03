@@ -387,7 +387,6 @@
     "permissionsHint": "Cocher une permission coche aussi celles dont elle dépend. La décocher retire celles qui en dépendent.",
     "nameArabic": "Nom en arabe",
     "specialty": "Spécialité",
-    "practises": "Exerce aussi comme médecin",
     "shownAs": "Sur les visites et les ordonnances : {{name}}"
   },
   "roles": {
@@ -452,7 +451,9 @@
     "usernameTaken": "Cet identifiant est déjà utilisé.",
     "weakPassword": "Le mot de passe est trop court.",
     "roleInUse": "Ce rôle est encore attribué à des utilisateurs.",
-    "ownAccount": "Vous ne pouvez pas changer votre propre rôle ni désactiver votre compte."
+    "ownAccount": "Vous ne pouvez pas changer votre propre rôle ni désactiver votre compte.",
+    "unavailable": "Le serveur est injoignable. Vérifiez la connexion, puis réessayez.",
+    "tooManyAttempts": "Trop de tentatives. Réessayez dans quelques minutes."
   },
   "notify": {
     "success": "Succès",

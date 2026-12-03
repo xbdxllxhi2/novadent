@@ -11,7 +11,7 @@ import { ThemeToggle } from '../../core/theme/theme-toggle';
 
 const LANG_LABELS: Record<AppLang, string> = { fr: 'Français', ar: 'العربية', en: 'English' };
 
-/** Username and password. Replaced by the Keycloak redirect in the backend phase. */
+/** Username and password. */
 @Component({
   selector: 'app-sign-in-page',
   imports: [FormsModule, TranslocoModule, Button, InputText, Password, Select, ThemeToggle],

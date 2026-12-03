@@ -1,31 +1,37 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import type { Attachment } from '../../domain/clinical/attachment.model';
+import type { Attachment, AttachmentInput } from '../../domain/clinical/attachment.model';
 import { ClinicalBackend } from '../../domain/clinical/clinical-backend';
-import type { ChartEntry } from '../../domain/clinical/tooth.model';
-import { notImplemented } from './not-implemented';
+import type { ChartEntry, ChartEntryInput } from '../../domain/clinical/tooth.model';
+import { Api } from './api';
 
 @Injectable({ providedIn: 'root' })
 export class RemoteClinicalBackend extends ClinicalBackend {
-  listChartEntries(): Observable<ChartEntry[]> {
-    return notImplemented('ClinicalBackend.listChartEntries');
+  private readonly api = inject(Api);
+
+  listChartEntries(patientId: string): Observable<ChartEntry[]> {
+    return this.api.get('/chart', { patientId });
   }
-  addChartEntry(): Observable<ChartEntry> {
-    return notImplemented('ClinicalBackend.addChartEntry');
+  addChartEntry(input: ChartEntryInput): Observable<ChartEntry> {
+    return this.api.post('/chart', input);
   }
-  voidChartEntry(): Observable<ChartEntry> {
-    return notImplemented('ClinicalBackend.voidChartEntry');
+  voidChartEntry(id: string): Observable<ChartEntry> {
+    return this.api.post(`/chart/${id}/void`);
   }
-  listAttachments(): Observable<Attachment[]> {
-    return notImplemented('ClinicalBackend.listAttachments');
+
+  listAttachments(patientId: string): Observable<Attachment[]> {
+    return this.api.get('/attachments', { patientId });
   }
-  addAttachment(): Observable<Attachment> {
-    return notImplemented('ClinicalBackend.addAttachment');
+  addAttachment(input: AttachmentInput, file: Blob): Observable<Attachment> {
+    const form = new FormData();
+    form.append('info', JSON.stringify(input));
+    form.append('file', file, 'file');
+    return this.api.post('/attachments', form);
   }
-  getAttachmentBlob(): Observable<Blob> {
-    return notImplemented('ClinicalBackend.getAttachmentBlob');
+  getAttachmentBlob(id: string): Observable<Blob> {
+    return this.api.blob(`/attachments/${id}/file`);
   }
-  deleteAttachment(): Observable<void> {
-    return notImplemented('ClinicalBackend.deleteAttachment');
+  deleteAttachment(id: string): Observable<void> {
+    return this.api.delete(`/attachments/${id}`);
   }
 }

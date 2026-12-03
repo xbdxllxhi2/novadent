@@ -36,14 +36,12 @@ describe('permission dependencies', () => {
 });
 
 describe('whose visits one may work on', () => {
-  const session = (doctorId: string | null, locked: boolean) =>
-    ({ doctorId, role: { locked } }) as AuthSession;
+  const session = (doctorId: string | null) => ({ doctorId }) as AuthSession;
 
-  it('is their own for a doctor, anyone’s only for an Owner who does not practise', () => {
-    expect(actsFor(session('a', false), 'a')).toBe(true);
-    expect(actsFor(session('a', false), 'b')).toBe(false);
-    expect(actsFor(session('a', true), 'b')).toBe(false);
-    expect(actsFor(session(null, true), 'b')).toBe(true);
-    expect(actsFor(session(null, false), 'b')).toBe(false);
+  it('is their own for a doctor, and entries without a doctor for anyone else', () => {
+    expect(actsFor(session('a'), 'a')).toBe(true);
+    expect(actsFor(session('a'), 'b')).toBe(false);
+    expect(actsFor(session(null), 'b')).toBe(false);
+    expect(actsFor(session(null), null)).toBe(true);
   });
 });

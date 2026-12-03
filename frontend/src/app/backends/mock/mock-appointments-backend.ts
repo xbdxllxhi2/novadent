@@ -8,7 +8,6 @@ import type {
 } from '../../domain/appointments/appointment.model';
 import { AppointmentsBackend } from '../../domain/appointments/appointments-backend';
 import type { Patient } from '../../domain/patients/patient.model';
-import type { Doctor } from '../../domain/staff/staff.model';
 import { newId } from './ids';
 import { respond } from './latency';
 import { MockAuthBackend } from './mock-auth-backend';
@@ -87,8 +86,7 @@ export class MockAppointmentsBackend extends AppointmentsBackend {
 
   private validate(input: AppointmentInput): void {
     this.db.collection<Patient>('patients').require(input.patientId);
-    const doctor = this.db.collection<Doctor>('doctors').require(input.doctorId);
-    if (!doctor.active) throw new BackendError('validation', { field: 'doctorId' });
+    this.auth.requireDoctor(input.doctorId);
     if (Number.isNaN(Date.parse(input.startsAt)))
       throw new BackendError('validation', { field: 'startsAt' });
   }
