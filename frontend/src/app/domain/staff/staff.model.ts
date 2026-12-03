@@ -44,7 +44,7 @@ export interface DoctorProfile {
 /** How a user is named on visits and printed documents: `Dr` unless a title is already there. */
 export function doctorName(displayName: string): string {
   const name = displayName.trim();
-  return /^(dr|pr)\.?\s/i.test(name) ? name : `Dr ${name}`;
+  return /^(dr|pr|docteur|professeur)\.?(\s|$)/i.test(name) ? name : `Dr ${name}`;
 }
 
 export const MIN_PASSWORD_LENGTH = 8;

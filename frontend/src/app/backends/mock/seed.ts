@@ -7,13 +7,13 @@ import type { Credential } from './passwords';
  * Bump when the stored shape changes. MockDb then starts over: everything entered in that browser
  * is lost, patients included.
  */
-export const SEED_VERSION = 18;
+export const SEED_VERSION = 19;
 
 /** Stable ids for fixed entities so mocks and tests can reference them. */
 export const SEED_IDS = {
-  doctors: { ahmed: 'doctor-ahmed', fatimetou: 'doctor-fatimetou' },
+  doctors: { owner: 'doctor-owner' },
   roles: { owner: 'role-owner', doctor: 'role-doctor', reception: 'role-reception' },
-  users: { owner: 'user-owner', doctor: 'user-doctor', reception: 'user-reception' },
+  users: { owner: 'user-owner', reception: 'user-reception' },
 } as const;
 
 const ALL: Permission[] = [...PERMISSIONS];
@@ -77,17 +77,10 @@ export const SEED_ROLES: Role[] = [
 
 const DOCTORS: Doctor[] = [
   {
-    id: SEED_IDS.doctors.ahmed,
-    nameLatin: 'Dr Ahmed Ould Sidi',
-    nameArabic: 'د. أحمد ولد سيدي',
-    specialties: ['general', 'perio'],
-    active: true,
-  },
-  {
-    id: SEED_IDS.doctors.fatimetou,
-    nameLatin: 'Dr Fatimetou Mint Brahim',
-    nameArabic: 'د. فاطمتو منت إبراهيم',
-    specialties: ['ortho'],
+    id: SEED_IDS.doctors.owner,
+    nameLatin: 'Docteur',
+    nameArabic: '',
+    specialties: ['general', 'perio', 'ortho'],
     active: true,
   },
 ];
@@ -95,24 +88,16 @@ const DOCTORS: Doctor[] = [
 const USERS: StaffUser[] = [
   {
     id: SEED_IDS.users.owner,
-    username: 'ahmed',
-    displayName: 'Ahmed Ould Sidi',
+    username: 'docteur',
+    displayName: 'Docteur',
     roleId: SEED_IDS.roles.owner,
-    doctorId: SEED_IDS.doctors.ahmed,
-    active: true,
-  },
-  {
-    id: SEED_IDS.users.doctor,
-    username: 'fatimetou',
-    displayName: 'Fatimetou Mint Brahim',
-    roleId: SEED_IDS.roles.doctor,
-    doctorId: SEED_IDS.doctors.fatimetou,
+    doctorId: SEED_IDS.doctors.owner,
     active: true,
   },
   {
     id: SEED_IDS.users.reception,
-    username: 'mariem',
-    displayName: 'Mariem Mint Ahmed',
+    username: 'secretaire',
+    displayName: 'Secrétaire',
     roleId: SEED_IDS.roles.reception,
     doctorId: null,
     active: true,
@@ -132,18 +117,13 @@ const SETTINGS: ClinicSettings = {
 const CREDENTIALS: Credential[] = [
   {
     id: SEED_IDS.users.owner,
-    salt: 'd0df4ee6cbb86a85f11df621d7daed91',
-    hash: '7c6214117e23c1d0fd2add694f1a6a729bda103491a608898cc167a538af553c',
-  },
-  {
-    id: SEED_IDS.users.doctor,
-    salt: 'fe43c866bab4514e21feb58aff06a155',
-    hash: '34b7f2243d46d01d66d270cd169541474a1066f8ee87673e5998380af8347c52',
+    salt: '56ff6ba9ddc502276446215a1c301803',
+    hash: 'ebeebb375cafb5e880af7b48af0e1c3a50ced2c31e4ae292dcfa3fda91e04481',
   },
   {
     id: SEED_IDS.users.reception,
-    salt: '982c04d8da799fb41d0ba3cb55e25e2f',
-    hash: '95f156156a3f1004ad7ddb6789513b4e6581a7a7ad06eaf803c45e33624085e1',
+    salt: '60370d8972125335ee17b6411b7c5217',
+    hash: '0a24732406266fe08af0485cdbdb6c061e7d9de65577a11102c4f67498c94ef6',
   },
 ];
 

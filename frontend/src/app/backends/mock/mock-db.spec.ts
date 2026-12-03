@@ -10,9 +10,9 @@ describe('MockDb', () => {
     const db = new MockDb();
     expect(db.meta()?.seedVersion).toBe(SEED_VERSION);
     expect(db.collection('roles').all()).toHaveLength(3);
-    expect(db.collection('doctors').all()).toHaveLength(2);
+    expect(db.collection('doctors').all()).toHaveLength(1);
     const users = db.collection('staffUsers').all();
-    expect(users).toHaveLength(3);
+    expect(users).toHaveLength(2);
     for (const u of users) expect(db.collection('credentials').get(u.id)).toBeDefined();
     for (const name of ['patients', 'dossiers', 'consultations', 'appointments'] as const)
       expect(db.collection(name).all()).toEqual([]);
@@ -38,6 +38,6 @@ describe('MockDb', () => {
       'novadent.mock.meta',
       JSON.stringify({ seedVersion: -1, seededAt: '2020-01-01' }),
     );
-    expect(new MockDb().collection('staffUsers').all()).toHaveLength(3);
+    expect(new MockDb().collection('staffUsers').all()).toHaveLength(2);
   });
 });
