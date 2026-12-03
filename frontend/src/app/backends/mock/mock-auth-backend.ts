@@ -2,15 +2,16 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthBackend } from '../../core/auth/auth-backend';
 import { BackendError } from '../../core/backend-error';
-import type { AuthSession, DemoUser, Permission, Role } from '../../core/auth/permission.model';
-import type { StaffUser } from '../../domain/staff/staff.model';
+import type { AuthSession, Permission, Role } from '../../core/auth/permission.model';
+import type { Doctor, StaffUser } from '../../domain/staff/staff.model';
 import { MockDb } from './mock-db';
-import { respond } from './latency';
+import { respond, respondAsync } from './latency';
+import { Credential, matches } from './passwords';
 
 const SESSION_KEY = 'novadent.session';
 
 /**
- * Demo sign-in: pick a staff user, get their role's permissions. Also the authority the other
+ * Sign-in by username and password. Also the authority the other
  * mock backends consult (`current()`, `require()`), so permission and ownership rules are enforced
  * on the "server" side of the seam exactly as the real API will.
  */
@@ -18,33 +19,16 @@ const SESSION_KEY = 'novadent.session';
 export class MockAuthBackend extends AuthBackend {
   private readonly db = inject(MockDb);
 
-  listDemoUsers(): Observable<DemoUser[]> {
-    return respond(() => {
-      const roles = new Map(
-        this.db
-          .collection<Role>('roles')
-          .all()
-          .map((r) => [r.id, r]),
-      );
-      return this.db
-        .collection<StaffUser>('staffUsers')
-        .where((u) => u.active)
-        .map((u) => ({
-          id: u.id,
-          displayName: u.displayName,
-          username: u.username,
-          roleId: u.roleId,
-          roleName: roles.get(u.roleId)?.name ?? '',
-          doctorId: u.doctorId,
-        }));
-    });
-  }
-
-  login(userId: string): Observable<AuthSession> {
-    return respond(() => {
-      const session = this.buildSession(userId);
-      if (!session) throw new BackendError('notFound', { id: userId });
-      localStorage.setItem(SESSION_KEY, userId);
+  login(username: string, password: string): Observable<AuthSession> {
+    return respondAsync(async () => {
+      const name = username.trim().toLowerCase();
+      const user = this.db.collection<StaffUser>('staffUsers').where((u) => u.username === name)[0];
+      const credential = user && this.credential(user.id);
+      const session = user && this.buildSession(user.id);
+      // One answer for every failure, so the form never tells which usernames exist.
+      if (!credential || !session || !(await matches(credential, password)))
+        throw new BackendError('badCredentials');
+      localStorage.setItem(SESSION_KEY, user.id);
       return session;
     });
   }
@@ -75,11 +59,21 @@ export class MockAuthBackend extends AuthBackend {
     return session;
   }
 
+  private credential(userId: string): Credential | undefined {
+    return this.db.collection<Credential>('credentials').get(userId);
+  }
+
   private buildSession(userId: string): AuthSession | null {
     const user = this.db.collection<StaffUser>('staffUsers').get(userId);
     if (!user || !user.active) return null;
     const role = this.db.collection<Role>('roles').get(user.roleId);
     if (!role) return null;
-    return { user, role, permissions: [...role.permissions], doctorId: user.doctorId };
+    const doctor = user.doctorId ? this.db.collection<Doctor>('doctors').get(user.doctorId) : null;
+    return {
+      user,
+      role,
+      permissions: [...role.permissions],
+      doctorId: doctor?.active ? doctor.id : null,
+    };
   }
 }

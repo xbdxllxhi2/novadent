@@ -1,0 +1,22 @@
+@let p = patient();
+<app-fact [label]="'patients.fileNumber' | transloco"
+  ><span class="num">{{ p.fileNumber }}</span></app-fact
+>
+<app-fact [label]="'patients.gender' | transloco">{{
+  (p.gender === 'M' ? 'patients.male' : 'patients.female') | transloco
+}}</app-fact>
+@if (age(); as a) {
+  <app-fact [label]="'patients.age' | transloco">{{ a }} {{ 'common.years' | transloco }}</app-fact>
+}
+<app-fact [label]="'patients.phone' | transloco"
+  ><span class="num" dir="ltr">{{ p.phone | phone }}</span></app-fact
+>
+@if (p.profession) {
+  <app-fact [label]="'patients.profession' | transloco">{{ p.profession }}</app-fact>
+}
+<ng-content />
+@if (canReadClinical()) {
+  <app-fact class="basis-full" [label]="'patients.alerts' | transloco"
+    ><app-medical-alerts [alerts]="p.alerts" [showEmpty]="true"
+  /></app-fact>
+}

@@ -19,9 +19,8 @@ npm start
 ```
 
 Open http://localhost:4200. The development build uses in-browser mock backends persisted in
-`localStorage`, so no API, database, or identity provider is needed. The sign-in page lists one
-demo user per role (Owner, Dentist, Assistant, Receptionist, Accountant). Demo data can be reset
-from Settings.
+`localStorage`, so no API, database, or identity provider is needed. It starts with three
+accounts (`ahmed`, `fatimetou`, `mariem`) and no patient; an admin manages accounts and passwords in Settings.
 
 ## Build and deploy
 

@@ -1,0 +1,236 @@
+<app-page-header
+  [title]="'reception.title' | transloco"
+  [subtitle]="'reception.subtitle' | transloco: { count: waiting().length }"
+>
+  @if (canRegister()) {
+    <p-button
+      [label]="'reception.newVisit' | transloco"
+      icon="pi pi-user-plus"
+      (onClick)="newVisit()"
+    />
+  }
+</app-page-header>
+
+<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <app-kpi-tile
+    [label]="'reception.kpiVisits' | transloco"
+    [value]="'' + visitCount()"
+    icon="users"
+  />
+  <app-kpi-tile
+    [label]="'reception.kpiWaiting' | transloco"
+    [value]="'' + waiting().length"
+    icon="hourglass"
+  />
+  <app-kpi-tile
+    [label]="'reception.kpiCollected' | transloco"
+    [value]="totals().collected | money"
+    icon="wallet"
+  />
+  <app-kpi-tile
+    [label]="'reception.kpiOutstanding' | transloco"
+    [value]="totals().outstanding | money"
+    icon="exclamation-circle"
+  />
+</div>
+
+<!-- Row actions shared by the three lists: charge the fee, collect what is due -->
+<ng-template #money let-c="c">
+  @if (canPay() && balance(c) > 0) {
+    <p-button
+      [label]="'reception.collect' | transloco"
+      icon="pi pi-money-bill"
+      size="small"
+      (onClick)="collect(c)"
+    />
+  }
+  @if (canPrintReceipt() && c.payments.at(-1); as last) {
+    <p-button
+      icon="pi pi-receipt"
+      size="small"
+      [text]="true"
+      severity="secondary"
+      [ariaLabel]="'payment.printReceipt' | transloco"
+      [pTooltip]="'payment.printReceipt' | transloco"
+      tooltipPosition="top"
+      [routerLink]="['/print/receipt', c.id, last.id]"
+    />
+  }
+  @if (canSetFee()) {
+    <p-button
+      icon="pi pi-wallet"
+      size="small"
+      [text]="true"
+      severity="secondary"
+      [ariaLabel]="'reception.setFee' | transloco"
+      (onClick)="setFee(c)"
+    />
+  }
+</ng-template>
+
+<div class="mt-6 flex flex-col gap-4">
+  @if (canSeeAppointments()) {
+    <section class="rounded-xl border border-surface-700 bg-surface-900">
+      <header class="flex items-center gap-2 border-b border-surface-700 px-4 py-2.5">
+        <i class="pi pi-calendar text-surface-400"></i>
+        <h2 class="text-caption font-semibold text-surface-100">
+          {{ 'reception.appointmentsToday' | transloco }}
+        </h2>
+        <span class="num rounded-md bg-surface-800 px-2 py-0.5 text-meta text-surface-300">{{
+          expected().length
+        }}</span>
+        <a
+          routerLink="/agenda"
+          class="ms-auto text-caption font-medium text-primary hover:underline"
+          >{{ 'appointments.openAgenda' | transloco }}</a
+        >
+      </header>
+      <app-today-appointments [appointments]="expected()">
+        <ng-template #action let-a>
+          @if (canRegister()) {
+            <p-button
+              [label]="'reception.arrived' | transloco"
+              icon="pi pi-sign-in"
+              size="small"
+              [outlined]="true"
+              [disabled]="!patients.get(a.patientId)"
+              (onClick)="arrive(a)"
+            />
+          }
+        </ng-template>
+      </app-today-appointments>
+    </section>
+  }
+
+  @if (visitCount() === 0 && !consultations.loading()) {
+    <app-empty-state
+      icon="users"
+      [title]="'reception.emptyDay' | transloco"
+      [description]="'reception.emptyDayHint' | transloco"
+    >
+      @if (canRegister()) {
+        <p-button
+          [label]="'reception.newVisit' | transloco"
+          icon="pi pi-user-plus"
+          size="small"
+          (onClick)="newVisit()"
+        />
+      }
+    </app-empty-state>
+  } @else {
+    <div class="flex flex-col gap-4">
+      <section class="rounded-xl border border-surface-700 bg-surface-900">
+        <header class="flex items-center gap-2 border-b border-surface-700 px-4 py-2.5">
+          <i class="pi pi-hourglass text-warn"></i>
+          <h2 class="text-caption font-semibold text-surface-100">
+            {{ 'reception.waiting' | transloco }}
+          </h2>
+          <span
+            class="ms-auto num rounded-md bg-surface-800 px-2 py-0.5 text-meta text-surface-300"
+            >{{ waiting().length }}</span
+          >
+        </header>
+        <div class="@container divide-y divide-surface-800 px-4">
+          @if (waiting().length) {
+            <app-visit-head />
+          }
+          @for (c of waiting(); track c.id; let i = $index) {
+            <app-visit-row [consultation]="c" [index]="i">
+              <ng-container *ngTemplateOutlet="money; context: { c: c }" />
+              @if (canCancel()) {
+                <p-button
+                  icon="pi pi-times"
+                  size="small"
+                  [text]="true"
+                  severity="danger"
+                  [ariaLabel]="'reception.cancelVisit' | transloco"
+                  (onClick)="cancel(c)"
+                />
+              }
+            </app-visit-row>
+          } @empty {
+            <p class="py-3 text-caption text-surface-400">
+              {{ 'reception.nobodyWaiting' | transloco }}
+            </p>
+          }
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-surface-700 bg-surface-900">
+        <header class="flex items-center gap-2 border-b border-surface-700 px-4 py-2.5">
+          <i class="pi pi-user-edit text-primary"></i>
+          <h2 class="text-caption font-semibold text-surface-100">
+            {{ 'reception.withDoctor' | transloco }}
+          </h2>
+          <span
+            class="ms-auto num rounded-md bg-surface-800 px-2 py-0.5 text-meta text-surface-300"
+            >{{ withDoctor().length }}</span
+          >
+        </header>
+        <div class="@container divide-y divide-surface-800 px-4">
+          @if (withDoctor().length) {
+            <app-visit-head />
+          }
+          @for (c of withDoctor(); track c.id) {
+            <app-visit-row [consultation]="c">
+              <ng-container *ngTemplateOutlet="money; context: { c: c }" />
+            </app-visit-row>
+          } @empty {
+            <p class="py-3 text-caption text-surface-400">
+              {{ 'reception.nobodyWithDoctor' | transloco }}
+            </p>
+          }
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-surface-700 bg-surface-900">
+        <header class="flex items-center gap-2 border-b border-surface-700 px-4 py-2.5">
+          <i class="pi pi-check-circle text-success"></i>
+          <h2 class="text-caption font-semibold text-surface-100">
+            {{ 'reception.done' | transloco }}
+          </h2>
+          <span
+            class="ms-auto num rounded-md bg-surface-800 px-2 py-0.5 text-meta text-surface-300"
+            >{{ done().length }}</span
+          >
+        </header>
+        <div class="@container divide-y divide-surface-800 px-4">
+          @if (done().length) {
+            <app-visit-head />
+          }
+          @for (c of done(); track c.id) {
+            <app-visit-row [consultation]="c">
+              <ng-container *ngTemplateOutlet="money; context: { c: c }" />
+              <p-button
+                icon="pi pi-file"
+                size="small"
+                [text]="true"
+                severity="secondary"
+                [ariaLabel]="'reception.openConsultation' | transloco"
+                (onClick)="openConsultation(c)"
+              />
+            </app-visit-row>
+          } @empty {
+            <p class="py-3 text-caption text-surface-400">
+              {{ 'reception.nothingDoneYet' | transloco }}
+            </p>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>
+
+<app-register-visit-dialog
+  [(visible)]="registerOpen"
+  [patient]="arrivingFrom() ? (patients.get(arrivingFrom()!.patientId) ?? null) : null"
+  [doctorIdPreset]="arrivingFrom()?.doctorId ?? null"
+  [reasonPreset]="arrivingFrom()?.reason ?? ''"
+  (registered)="registered($event)"
+/>
+@if (payFor(); as c) {
+  <app-payment-dialog [(visible)]="payOpen" [consultation]="c" />
+}
+@if (feeFor(); as c) {
+  <app-fee-dialog [(visible)]="feeOpen" [consultation]="c" />
+}

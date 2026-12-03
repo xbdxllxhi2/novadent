@@ -1,0 +1,62 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [dismissableMask]="true"
+  [header]="'dossier.newDossier' | transloco"
+  [style]="{ width: 'min(92vw, 520px)' }"
+>
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-1 text-caption text-surface-300">
+      {{ 'dossier.specialty' | transloco }}
+      <p-selectbutton
+        [ngModel]="specialty()"
+        (ngModelChange)="specialty.set($event)"
+        [options]="specialties"
+        [allowEmpty]="false"
+      >
+        <ng-template #item let-s>{{ 'specialty.' + s | transloco }}</ng-template>
+      </p-selectbutton>
+    </div>
+    <label class="flex flex-col gap-1 text-caption text-surface-300">
+      {{ 'dossier.doctor' | transloco }}
+      <p-select
+        [ngModel]="doctorId()"
+        (ngModelChange)="doctorId.set($event)"
+        [options]="staff.activeDoctors()"
+        optionLabel="nameLatin"
+        optionValue="id"
+        appendTo="body"
+        styleClass="w-full"
+      />
+    </label>
+    <label class="flex flex-col gap-1 text-caption text-surface-300">
+      {{ 'dossier.reason' | transloco }}
+      <input
+        pInputText
+        [ngModel]="reason()"
+        (ngModelChange)="reason.set($event)"
+        [placeholder]="'dossier.reasonPlaceholder' | transloco"
+        class="w-full"
+        dir="auto"
+        autocomplete="off"
+      />
+    </label>
+  </div>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | transloco"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="visible.set(false)"
+    />
+    <p-button
+      [label]="'dossier.create' | transloco"
+      icon="pi pi-check"
+      [disabled]="!valid()"
+      [loading]="store.saving()"
+      (onClick)="submit()"
+    />
+  </ng-template>
+</p-dialog>

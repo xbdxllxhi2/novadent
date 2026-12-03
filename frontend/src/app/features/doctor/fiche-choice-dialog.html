@@ -1,0 +1,117 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [dismissableMask]="true"
+  position="top"
+  [header]="'consultation.chooseFiche' | transloco"
+  [style]="{ width: 'min(96vw, 560px)' }"
+>
+  <div class="flex flex-col gap-3">
+    <p class="text-caption text-surface-400">{{ 'consultation.ficheHint' | transloco }}</p>
+
+    @for (d of existing(); track d.id) {
+      <button
+        type="button"
+        class="flex w-full items-start gap-3 rounded-lg border px-3 py-2 text-start transition-colors"
+        [class.border-primary]="choice() === d.id"
+        [class.bg-primary/5]="choice() === d.id"
+        [class.border-surface-700]="choice() !== d.id"
+        (click)="choice.set(d.id)"
+      >
+        <i
+          class="pi mt-0.5"
+          [class.pi-circle-fill]="choice() === d.id"
+          [class.text-primary]="choice() === d.id"
+          [class.pi-circle]="choice() !== d.id"
+          [class.text-surface-400]="choice() !== d.id"
+        ></i>
+        <span class="min-w-0 flex-1">
+          <span class="flex flex-wrap items-center gap-2">
+            <app-specialty-tag [specialty]="d.specialty" />
+            @if (staff.doctor(d.doctorId); as doc) {
+              <span class="text-caption text-surface-300">{{ doc.nameLatin }}</span>
+            }
+            <span class="text-meta text-surface-400">{{
+              'dossier.openedOn' | transloco: { date: d.createdAt | appDate: 'short' }
+            }}</span>
+          </span>
+          @if (d.reason) {
+            <span class="mt-0.5 block truncate text-caption text-surface-100" dir="auto">{{
+              d.reason
+            }}</span>
+          }
+        </span>
+      </button>
+    } @empty {
+      <p class="text-caption text-surface-400">{{ 'consultation.noFicheYet' | transloco }}</p>
+    }
+
+    @if (canCreate()) {
+      <div
+        class="rounded-lg border transition-colors"
+        [class.border-primary]="isNew()"
+        [class.bg-primary/5]="isNew()"
+        [class.border-surface-700]="!isNew()"
+      >
+        <button
+          type="button"
+          class="flex w-full items-center gap-3 px-3 py-2 text-start"
+          (click)="choice.set(newChoice)"
+        >
+          <i
+            class="pi"
+            [class.pi-circle-fill]="isNew()"
+            [class.text-primary]="isNew()"
+            [class.pi-circle]="!isNew()"
+            [class.text-surface-400]="!isNew()"
+          ></i>
+          <span class="text-caption font-medium text-surface-100">{{
+            'consultation.newFiche' | transloco
+          }}</span>
+        </button>
+        <div
+          class="flex flex-col gap-2 px-3 pb-3 ps-10 transition-opacity"
+          [class.opacity-50]="!isNew()"
+          (focusin)="choice.set(newChoice)"
+        >
+          <p-selectbutton
+            [ngModel]="specialty()"
+            (ngModelChange)="specialty.set($event); choice.set(newChoice)"
+            [options]="specialties"
+            [allowEmpty]="false"
+            size="small"
+          >
+            <ng-template #item let-s>{{ 'specialty.' + s | transloco }}</ng-template>
+          </p-selectbutton>
+          <input
+            pInputText
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event)"
+            [placeholder]="'dossier.reasonPlaceholder' | transloco"
+            class="w-full"
+            dir="auto"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+    }
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | transloco"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="visible.set(false)"
+    />
+    <p-button
+      [label]="'consultation.attachAndStart' | transloco"
+      icon="pi pi-play"
+      [disabled]="isNew() && !canCreate()"
+      [loading]="dossiers.saving()"
+      (onClick)="submit()"
+    />
+  </ng-template>
+</p-dialog>

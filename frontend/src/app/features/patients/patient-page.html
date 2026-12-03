@@ -1,4 +1,9 @@
 @if (store.current(); as patient) {
+  <app-page-header
+    [title]="'patients.fileTitle' | transloco: { name: displayName(patient) }"
+    [crumbs]="[{ label: 'patients.title' | transloco, link: ['/patients'] }]"
+  />
+
   <header
     class="mb-4 flex flex-wrap items-start justify-between gap-4 rounded-xl border border-surface-700 bg-surface-900 px-5 py-4"
   >
@@ -10,56 +15,49 @@
       </span>
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-[20px] font-semibold leading-tight">
+          <h2 class="text-[20px] font-semibold leading-tight">
             <app-patient-name [patient]="patient" />
-          </h1>
+          </h2>
           @if (patient.archived) {
             <app-status-tag tone="neutral">{{ 'patients.archived' | transloco }}</app-status-tag>
           }
         </div>
-        <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-surface-400">
-          <span class="num">{{ patient.fileNumber }}</span>
-          <span>{{
-            patient.gender === 'M' ? ('patients.male' | transloco) : ('patients.female' | transloco)
-          }}</span>
-          @if (age(patient.birthDate); as a) {
-            <span>{{ a }} {{ 'common.years' | transloco }}</span>
-          }
-          <span class="num" dir="ltr">{{ patient.phone | phone }}</span>
-          @if (staff.doctor(patient.primaryDoctorId); as d) {
-            <span class="inline-flex items-center gap-1"
-              ><span class="h-2 w-2 rounded-full" [style.background]="d.color"></span
-              >{{ d.nameLatin }}</span
-            >
-          }
-        </p>
-        <div class="mt-2"><app-medical-alerts [alerts]="patient.alerts" /></div>
+        <app-patient-facts [patient]="patient" />
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-2">
+      @if (canRegister() && !patient.archived) {
+        <p-button
+          [label]="'patients.registerVisit' | transloco"
+          icon="pi pi-user-plus"
+          size="small"
+          (onClick)="visitOpen.set(true)"
+        />
+      }
+      @if (canBook() && !patient.archived) {
+        <p-button
+          [label]="'patients.bookAppointment' | transloco"
+          icon="pi pi-calendar-plus"
+          [outlined]="true"
+          size="small"
+          (onClick)="apptOpen.set(true)"
+        />
+      }
+      @if (canOpenDossier() && !patient.archived) {
+        <p-button
+          [label]="'patients.newDossier' | transloco"
+          icon="pi pi-folder-plus"
+          [outlined]="true"
+          size="small"
+          (onClick)="dossierOpen.set(true)"
+        />
+      }
       <p-button
-        *appHasPermission="'appointment.write'"
-        [label]="'patients.bookAppointment' | transloco"
-        icon="pi pi-calendar-plus"
-        [outlined]="true"
-        size="small"
-        routerLink="/scheduler"
-        [queryParams]="{ patientId: patient.id }"
-      />
-      <p-button
-        *appHasPermission="'task.write'"
-        [label]="'patients.requestToReception' | transloco"
-        icon="pi pi-send"
-        [outlined]="true"
-        severity="secondary"
-        size="small"
-        (onClick)="requestOpen.set(true)"
-      />
-      <p-button
-        *appHasPermission="'patient.write'"
+        *appHasPermission="'patient.update'"
         [label]="'common.edit' | transloco"
         icon="pi pi-pencil"
         [outlined]="true"
+        severity="secondary"
         size="small"
         (onClick)="editOpen.set(true)"
       />
@@ -75,25 +73,291 @@
     </div>
   </header>
 
-  <p-tabs [value]="activeTab()" styleClass="mb-4">
-    <p-tablist>
-      @for (tab of tabs(); track tab.path) {
-        <p-tab
-          [value]="tab.path"
-          [routerLink]="tab.path ? ['/patients', patient.id, tab.path] : ['/patients', patient.id]"
-          class="flex items-center gap-2"
-        >
-          <i class="pi" [class]="'pi ' + tab.icon"></i>
-          <span>{{ tab.labelKey | transloco }}</span>
-        </p-tab>
+  <ng-template #demographics>
+    <section class="rounded-xl border border-surface-700 bg-surface-900 p-4">
+      <h2 class="mb-3 text-meta uppercase tracking-[0.6px] text-surface-400">
+        {{ 'patients.demographics' | transloco }}
+      </h2>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-caption">
+        <dt class="text-surface-400">{{ 'patients.phone' | transloco }}</dt>
+        <dd class="num text-surface-100" dir="ltr">{{ patient.phone | phone }}</dd>
+        @if (patient.phone2) {
+          <dt class="text-surface-400">{{ 'patientForm.phone2' | transloco }}</dt>
+          <dd class="num text-surface-100" dir="ltr">{{ patient.phone2 | phone }}</dd>
+        }
+        <dt class="text-surface-400">{{ 'patients.address' | transloco }}</dt>
+        <dd class="text-surface-100">{{ patient.address || '-' }}</dd>
+        <dt class="text-surface-400">{{ 'patients.profession' | transloco }}</dt>
+        <dd class="text-surface-100">{{ patient.profession || '-' }}</dd>
+        <dt class="text-surface-400">{{ 'patients.birthDate' | transloco }}</dt>
+        <dd class="text-surface-100">
+          {{ patient.birthDate ? (patient.birthDate | appDate: 'birth') : '-' }}
+        </dd>
+        <dt class="text-surface-400">{{ 'patients.registeredOn' | transloco }}</dt>
+        <dd class="text-surface-100">{{ patient.createdAt | appDate: 'medium' }}</dd>
+      </dl>
+      @if (patient.notes) {
+        <p class="mt-3 border-t border-surface-700 pt-3 text-caption text-surface-300" dir="auto">
+          {{ patient.notes }}
+        </p>
       }
-    </p-tablist>
-  </p-tabs>
+    </section>
+  </ng-template>
 
-  <router-outlet />
+  <ng-template #upcomingAppointments>
+    <section class="min-w-0 overflow-hidden rounded-xl border border-surface-700 bg-surface-900">
+      <header class="flex items-center gap-2 border-b border-surface-700 px-4 py-2.5">
+        <h2 class="text-caption font-semibold text-surface-100">
+          {{ 'patients.appointments' | transloco }}
+        </h2>
+      </header>
+      <app-appointment-table [appointments]="upcoming()" emptyKey="appointments.noneUpcoming" />
+    </section>
+  </ng-template>
+
+  @if (canSeeDossiers()) {
+    <p-tabs [value]="activeTab()" [scrollable]="true" class="mb-4 block">
+      <p-tablist>
+        @for (t of tabs(); track t.id) {
+          <p-tab
+            [value]="t.id"
+            [routerLink]="[]"
+            [queryParams]="{ tab: t.id === 'overview' ? null : t.id }"
+            class="flex items-center gap-2"
+          >
+            <i [class]="'pi ' + t.icon"></i>
+            <span>{{ t.labelKey | transloco }}</span>
+          </p-tab>
+        }
+      </p-tablist>
+    </p-tabs>
+
+    @switch (activeTab()) {
+      @case ('dossiers') {
+        @if (dossiers.forPatient().length === 0) {
+          <app-empty-state
+            icon="folder-open"
+            [title]="'patients.noDossiers' | transloco"
+            [description]="'patients.noDossiersHint' | transloco"
+          >
+            @if (canOpenDossier() && !patient.archived) {
+              <p-button
+                [label]="'patients.newDossier' | transloco"
+                icon="pi pi-folder-plus"
+                size="small"
+                (onClick)="dossierOpen.set(true)"
+              />
+            }
+          </app-empty-state>
+        } @else {
+          <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            @for (d of dossiers.forPatient(); track d.id) {
+              <button
+                type="button"
+                class="flex flex-col gap-2 rounded-xl border border-surface-700 bg-surface-900 p-4 text-start transition-colors hover:border-primary"
+                (click)="openDossier(d)"
+              >
+                <div class="flex w-full items-center justify-between gap-2">
+                  <app-specialty-tag [specialty]="d.specialty" />
+                  <span class="text-meta text-surface-400">{{
+                    'dossier.openedOn' | transloco: { date: d.createdAt | appDate: 'short' }
+                  }}</span>
+                </div>
+                @if (staff.doctor(d.doctorId); as doc) {
+                  <span class="text-caption text-surface-300">{{ doc.nameLatin }}</span>
+                }
+                <p class="line-clamp-2 text-caption text-surface-100" dir="auto">
+                  {{ d.reason || d.sheet.diagnosis || '-' }}
+                </p>
+                <p class="mt-auto flex flex-wrap gap-x-3 text-meta text-surface-400">
+                  <span>{{
+                    'dossier.consultationCount' | transloco: { count: visitCount(d) }
+                  }}</span>
+                  @if (lastVisit(d); as last) {
+                    <span>{{ 'dossier.lastVisit' | transloco }} {{ last | appDate: 'short' }}</span>
+                  }
+                </p>
+              </button>
+            }
+          </div>
+        }
+      }
+      @case ('chart') {
+        <app-tooth-chart [patientId]="patient.id" />
+      }
+      @case ('documents') {
+        <app-patient-documents [patientId]="patient.id" />
+      }
+      @case ('care') {
+        <div class="flex flex-col gap-3">
+          @for (c of care(); track c.id) {
+            <section class="rounded-xl border border-surface-700 bg-surface-900 p-4">
+              <div class="mb-3 flex flex-wrap items-start gap-x-6 gap-y-2">
+                <app-fact [label]="'common.date' | transloco"
+                  ><a
+                    [routerLink]="['/consultations', c.id]"
+                    class="text-primary hover:underline"
+                    >{{ c.arrivedAt | appDate: 'medium' }}</a
+                  ></app-fact
+                >
+                @if (c.specialty; as s) {
+                  <app-fact [label]="'visit.dossier' | transloco"
+                    ><app-specialty-tag [specialty]="s"
+                  /></app-fact>
+                }
+                @if (staff.doctor(c.doctorId); as d) {
+                  <app-fact [label]="'common.doctor' | transloco"
+                    ><span>{{ d.nameLatin }}</span></app-fact
+                  >
+                }
+              </div>
+              @if (c.acts.length) {
+                <ul class="flex flex-col gap-1">
+                  @for (a of c.acts; track a.id) {
+                    <li class="flex gap-3 text-ui text-surface-100">
+                      @if (a.tooth) {
+                        <span class="num flex-none text-surface-400">{{ a.tooth }}</span>
+                      }
+                      <span dir="auto">{{ a.label }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+              @if (c.notes) {
+                <p class="mt-2 whitespace-pre-line text-caption text-surface-300" dir="auto">
+                  {{ c.notes }}
+                </p>
+              }
+            </section>
+          } @empty {
+            <app-empty-state icon="list-check" [title]="'patients.noCare' | transloco" />
+          }
+        </div>
+      }
+      @case ('prescriptions') {
+        <div class="flex flex-col gap-3">
+          @for (c of prescriptions(); track c.id) {
+            <section class="rounded-xl border border-surface-700 bg-surface-900 p-4">
+              <div class="mb-3 flex flex-wrap items-start gap-x-6 gap-y-2">
+                <app-fact [label]="'common.date' | transloco"
+                  ><a
+                    [routerLink]="['/consultations', c.id]"
+                    class="text-primary hover:underline"
+                    >{{ c.arrivedAt | appDate: 'medium' }}</a
+                  ></app-fact
+                >
+                @if (c.specialty; as s) {
+                  <app-fact [label]="'visit.dossier' | transloco"
+                    ><app-specialty-tag [specialty]="s"
+                  /></app-fact>
+                }
+                @if (staff.doctor(c.doctorId); as d) {
+                  <app-fact [label]="'common.doctor' | transloco"
+                    ><span>{{ d.nameLatin }}</span></app-fact
+                  >
+                }
+                <p-button
+                  class="ms-auto"
+                  [label]="'common.print' | transloco"
+                  icon="pi pi-print"
+                  size="small"
+                  [text]="true"
+                  [routerLink]="['/print/prescription', c.id]"
+                />
+              </div>
+              <p class="whitespace-pre-line text-ui text-surface-100" dir="auto">
+                {{ c.prescription }}
+              </p>
+            </section>
+          } @empty {
+            <app-empty-state icon="file" [title]="'patients.noPrescriptions' | transloco" />
+          }
+        </div>
+      }
+      @case ('visits') {
+        <app-visit-table [consultations]="visits()" (open)="openConsultation($event)" />
+      }
+      @case ('appointments') {
+        <app-appointment-table
+          class="rounded-xl border border-surface-700 bg-surface-900"
+          [appointments]="allAppointments()"
+          [showStatus]="true"
+        />
+      }
+      @default {
+        <div class="grid items-start gap-4 lg:grid-cols-2">
+          <ng-container *ngTemplateOutlet="demographics" />
+          <div class="flex min-w-0 flex-col gap-4">
+            @if (canSeeAppointments()) {
+              <ng-container *ngTemplateOutlet="upcomingAppointments" />
+            }
+            @if (lastDone(); as c) {
+              <section class="rounded-xl border border-surface-700 bg-surface-900 p-4">
+                <h2 class="mb-3 text-meta uppercase tracking-[0.6px] text-surface-400">
+                  {{ 'patients.lastVisit' | transloco }}
+                </h2>
+                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-caption">
+                  <dt class="text-surface-400">{{ 'common.date' | transloco }}</dt>
+                  <dd>
+                    <a
+                      [routerLink]="['/consultations', c.id]"
+                      class="num text-primary hover:underline"
+                      >{{ c.arrivedAt | appDate: 'medium' }}</a
+                    >
+                  </dd>
+                  @if (c.specialty; as s) {
+                    <dt class="text-surface-400">{{ 'visit.dossier' | transloco }}</dt>
+                    <dd><app-specialty-tag [specialty]="s" /></dd>
+                  }
+                  <dt class="text-surface-400">{{ 'common.doctor' | transloco }}</dt>
+                  <dd class="text-surface-100">{{ staff.doctor(c.doctorId)?.nameLatin ?? '-' }}</dd>
+                  <dt class="text-surface-400">{{ 'visit.reason' | transloco }}</dt>
+                  <dd class="text-surface-100" dir="auto">{{ c.reason || '-' }}</dd>
+                  @if (c.notes) {
+                    <dt class="text-surface-400">{{ 'consultation.notes' | transloco }}</dt>
+                    <dd class="whitespace-pre-line text-surface-100" dir="auto">{{ c.notes }}</dd>
+                  }
+                </dl>
+              </section>
+            }
+          </div>
+        </div>
+      }
+    }
+  } @else {
+    <div class="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <ng-container *ngTemplateOutlet="demographics" />
+      @if (canSeeAppointments()) {
+        <ng-container *ngTemplateOutlet="upcomingAppointments" />
+      }
+    </div>
+    @if (canSeeVisits()) {
+      <section class="mt-4">
+        <div class="mb-2 flex items-center justify-between">
+          <h2 class="text-ui-lg font-semibold text-surface-100">
+            {{ 'patients.history' | transloco }}
+          </h2>
+          <span class="num rounded-md bg-surface-800 px-2 py-0.5 text-meta text-surface-300">{{
+            visits().length
+          }}</span>
+        </div>
+        <app-visit-table [consultations]="visits()" (open)="openConsultation($event)" />
+      </section>
+    }
+  }
 
   <app-patient-form-dialog [(visible)]="editOpen" [patient]="patient" />
-  <app-task-dialog [(visible)]="requestOpen" [patient]="patient" />
+  <app-register-visit-dialog
+    [(visible)]="visitOpen"
+    [patient]="patient"
+    (registered)="reloadVisits()"
+  />
+  <app-appointment-dialog [(visible)]="apptOpen" [patient]="patient" />
+  <app-new-dossier-dialog
+    [(visible)]="dossierOpen"
+    [patient]="patient"
+    (created)="openDossier($event)"
+  />
 } @else {
   <app-loading-block [rows]="3" height="4rem" />
 }

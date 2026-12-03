@@ -9,7 +9,7 @@
         pInputText
         [ngModel]="name()"
         (ngModelChange)="name.set($event)"
-        [disabled]="!canManage()"
+        [disabled]="!editing()"
         class="w-full"
       />
     </label>
@@ -19,7 +19,7 @@
         pInputText
         [ngModel]="address()"
         (ngModelChange)="address.set($event)"
-        [disabled]="!canManage()"
+        [disabled]="!editing()"
         class="w-full"
       />
     </label>
@@ -29,58 +29,55 @@
         pInputText
         [ngModel]="phone()"
         (ngModelChange)="phone.set($event)"
-        [disabled]="!canManage()"
+        [disabled]="!editing()"
         class="w-full num"
         dir="ltr"
       />
     </label>
+    <label class="flex flex-col gap-1 text-caption text-surface-300">
+      {{ 'settings.consultationFee' | transloco }}
+      <p-inputnumber
+        [ngModel]="consultationFee()"
+        (ngModelChange)="consultationFee.set($event)"
+        [min]="0"
+        [useGrouping]="true"
+        [suffix]="' ' + ('common.currency' | transloco)"
+        [disabled]="!editing()"
+        styleClass="w-full"
+        inputStyleClass="w-full num"
+      />
+      <span class="text-meta text-surface-400">{{
+        'settings.consultationFeeHint' | transloco
+      }}</span>
+    </label>
   </div>
   @if (canManage()) {
-    <div class="mt-3 flex justify-end">
-      <p-button
-        [label]="'common.save' | transloco"
-        icon="pi pi-check"
-        size="small"
-        [loading]="settings.saving()"
-        (onClick)="save()"
-      />
+    <div class="mt-3 flex justify-end gap-2">
+      @if (editing()) {
+        <p-button
+          [label]="'common.cancel' | transloco"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          (onClick)="cancel()"
+        />
+        <p-button
+          [label]="'common.save' | transloco"
+          icon="pi pi-check"
+          size="small"
+          [loading]="settings.saving()"
+          (onClick)="save()"
+        />
+      } @else {
+        <p-button
+          [label]="'common.edit' | transloco"
+          icon="pi pi-pencil"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          (onClick)="editing.set(true)"
+        />
+      }
     </div>
   }
-</section>
-
-<section class="rounded-xl border border-surface-700 bg-surface-900 p-4">
-  <h2 class="mb-3 text-meta uppercase tracking-[0.6px] text-surface-400">
-    {{ 'settings.appearance' | transloco }}
-  </h2>
-  <div class="grid gap-4 sm:grid-cols-3">
-    <label class="flex flex-col gap-1 text-caption text-surface-300">
-      {{ 'settings.language' | transloco }}
-      <p-select
-        [options]="langOptions"
-        optionLabel="label"
-        optionValue="code"
-        [ngModel]="locale.lang()"
-        (onChange)="locale.setLang($event.value)"
-        styleClass="w-full"
-      />
-    </label>
-    <div class="flex flex-col gap-1 text-caption text-surface-300">
-      {{ 'settings.darkMode' | transloco }}
-      <div class="flex h-[42px] items-center">
-        <p-toggleswitch [ngModel]="theme.isDark()" (ngModelChange)="theme.setDark($event)" />
-      </div>
-    </div>
-    <div class="flex flex-col gap-1 text-caption text-surface-300">
-      {{ 'settings.textSize' | transloco }}
-      <p-selectbutton
-        [ngModel]="theme.textScale()"
-        (ngModelChange)="theme.setTextScale($event)"
-        [options]="scaleOptions"
-        optionValue="value"
-        [allowEmpty]="false"
-      >
-        <ng-template #item let-o>{{ o.labelKey | transloco }}</ng-template>
-      </p-selectbutton>
-    </div>
-  </div>
 </section>

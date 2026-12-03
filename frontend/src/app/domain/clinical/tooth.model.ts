@@ -49,13 +49,8 @@ export const WHOLE_TOOTH_CONDITIONS: ReadonlySet<ToothCondition> = new Set([
   'mobility',
 ]);
 
-export type ClinicalStatus = 'existing' | 'planned' | 'in-progress' | 'completed';
-export const CLINICAL_STATUSES: ClinicalStatus[] = [
-  'existing',
-  'planned',
-  'in-progress',
-  'completed',
-];
+export type ClinicalStatus = 'existing' | 'planned' | 'completed';
+export const CLINICAL_STATUSES: ClinicalStatus[] = ['existing', 'planned', 'completed'];
 
 export type Dentition = 'permanent' | 'primary';
 
@@ -68,22 +63,19 @@ export interface ChartEntry {
   patientId: string;
   toothFdi: number;
   surfaces: Surface[];
-  kind: 'condition' | 'procedure';
-  condition: ToothCondition | null;
-  procedureCode: string | null;
+  condition: ToothCondition;
   status: ClinicalStatus;
-  doctorId: string;
+  /** Null when recorded by someone who is not a doctor of the clinic. */
+  doctorId: string | null;
   recordedAt: string;
-  planItemId: string | null;
   note: string | null;
   voided: boolean;
 }
 
-export type ChartEntryInput = Omit<ChartEntry, 'id' | 'recordedAt' | 'voided'>;
+export type ChartEntryInput = Omit<ChartEntry, 'id' | 'doctorId' | 'recordedAt' | 'voided'>;
 
 export interface SurfaceState {
-  condition: ToothCondition | null;
-  procedureCode: string | null;
+  condition: ToothCondition;
   status: ClinicalStatus;
   entryId: string;
 }

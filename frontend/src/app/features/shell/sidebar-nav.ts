@@ -4,43 +4,37 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { AuthStore } from '../../core/auth/auth.store';
 import type { Permission } from '../../core/auth/permission.model';
 import { ClinicSettingsStore } from '../../domain/staff/clinic-settings.store';
+import { SETTINGS_PERMISSIONS } from '../settings/settings-links';
 
 interface NavItem {
   path: string;
   labelKey: string;
   icon: string;
-  exact?: boolean;
   anyOf: Permission[];
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { path: '/', labelKey: 'nav.home', icon: 'pi-home', exact: true, anyOf: [] },
   {
-    path: '/waiting-room',
-    labelKey: 'nav.waitingRoom',
-    icon: 'pi-hourglass',
-    anyOf: ['appointment.read'],
+    path: '/reception',
+    labelKey: 'nav.reception',
+    icon: 'pi-desktop',
+    anyOf: ['reception.read'],
   },
+  { path: '/my-day', labelKey: 'nav.myDay', icon: 'pi-user-edit', anyOf: ['consultation.write'] },
+  { path: '/agenda', labelKey: 'nav.agenda', icon: 'pi-calendar', anyOf: ['appointment.read'] },
   {
-    path: '/scheduler',
-    labelKey: 'nav.scheduler',
-    icon: 'pi-calendar',
-    anyOf: ['appointment.read'],
+    path: '/history',
+    labelKey: 'nav.history',
+    icon: 'pi-history',
+    anyOf: ['history.read'],
   },
   { path: '/patients', labelKey: 'nav.patients', icon: 'pi-users', anyOf: ['patient.read'] },
   {
-    path: '/billing/invoices',
-    labelKey: 'nav.invoices',
-    icon: 'pi-receipt',
-    anyOf: ['invoice.read'],
+    path: '/settings',
+    labelKey: 'nav.settings',
+    icon: 'pi-cog',
+    anyOf: SETTINGS_PERMISSIONS,
   },
-  {
-    path: '/billing/reports/production',
-    labelKey: 'nav.reports',
-    icon: 'pi-chart-bar',
-    anyOf: ['report.production'],
-  },
-  { path: '/settings', labelKey: 'nav.settings', icon: 'pi-cog', anyOf: ['settings.read'] },
 ];
 
 @Component({

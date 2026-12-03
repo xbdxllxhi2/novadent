@@ -1,0 +1,50 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [dismissableMask]="true"
+  [header]="'payment.feeTitle' | transloco"
+  [style]="{ width: 'min(92vw, 400px)' }"
+>
+  <label class="flex flex-col gap-1 text-caption text-surface-300">
+    {{ 'payment.amount' | transloco }}
+    <p-inputnumber
+      [ngModel]="fee()"
+      (ngModelChange)="fee.set($event)"
+      [min]="0"
+      [useGrouping]="true"
+      [suffix]="' ' + ('common.currency' | transloco)"
+      styleClass="w-full"
+      inputStyleClass="w-full num"
+      [autofocus]="true"
+    />
+    @if (consultation().treatmentAmount !== null) {
+      <span class="text-meta text-surface-400"
+        >{{ 'consultation.treatmentAmount' | transloco }}:
+        <span class="num">{{ consultation().treatmentAmount | money }}</span></span
+      >
+    }
+    @if (consultation().paid > 0) {
+      <span class="text-meta text-surface-400"
+        >{{ 'reception.paidLabel' | transloco }}:
+        <span class="num">{{ consultation().paid | money }}</span></span
+      >
+    }
+  </label>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | transloco"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="visible.set(false)"
+    />
+    <p-button
+      [label]="'common.save' | transloco"
+      icon="pi pi-check"
+      [disabled]="!valid()"
+      [loading]="store.saving()"
+      (onClick)="submit()"
+    />
+  </ng-template>
+</p-dialog>

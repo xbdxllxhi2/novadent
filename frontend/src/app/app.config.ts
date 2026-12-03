@@ -12,31 +12,28 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
 
 import { routes } from './app.routes';
+import { MockAppointmentsBackend } from './backends/mock/mock-appointments-backend';
 import { MockAuthBackend } from './backends/mock/mock-auth-backend';
-import { MockBillingBackend } from './backends/mock/mock-billing-backend';
 import { MockClinicalBackend } from './backends/mock/mock-clinical-backend';
+import { MockDossiersBackend } from './backends/mock/mock-dossiers-backend';
 import { MockPatientsBackend } from './backends/mock/mock-patients-backend';
-import { MockSchedulingBackend } from './backends/mock/mock-scheduling-backend';
 import { MockStaffBackend } from './backends/mock/mock-staff-backend';
-import { MockTasksBackend } from './backends/mock/mock-tasks-backend';
+import { RemoteAppointmentsBackend } from './backends/remote/remote-appointments-backend';
 import { RemoteAuthBackend } from './backends/remote/remote-auth-backend';
-import { RemoteBillingBackend } from './backends/remote/remote-billing-backend';
 import { RemoteClinicalBackend } from './backends/remote/remote-clinical-backend';
+import { RemoteDossiersBackend } from './backends/remote/remote-dossiers-backend';
 import { RemotePatientsBackend } from './backends/remote/remote-patients-backend';
-import { RemoteSchedulingBackend } from './backends/remote/remote-scheduling-backend';
 import { RemoteStaffBackend } from './backends/remote/remote-staff-backend';
-import { RemoteTasksBackend } from './backends/remote/remote-tasks-backend';
 import { AuthBackend } from './core/auth/auth-backend';
 import { AuthStore } from './core/auth/auth.store';
 import { LocaleStore } from './core/i18n/locale.store';
 import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
 import { NovadentPreset } from './core/theme/novadent-preset';
-import { BillingBackend } from './domain/billing/billing-backend';
+import { AppointmentsBackend } from './domain/appointments/appointments-backend';
 import { ClinicalBackend } from './domain/clinical/clinical-backend';
+import { DossiersBackend } from './domain/dossiers/dossiers-backend';
 import { PatientsBackend } from './domain/patients/patients-backend';
-import { SchedulingBackend } from './domain/scheduling/scheduling-backend';
 import { StaffBackend } from './domain/staff/staff-backend';
-import { TasksBackend } from './domain/tasks/tasks-backend';
 import { environment } from '../environments/environment';
 
 const remote = environment.backend === 'remote';
@@ -82,20 +79,17 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => (remote ? inject(RemotePatientsBackend) : inject(MockPatientsBackend)),
     },
     {
-      provide: SchedulingBackend,
-      useFactory: () => (remote ? inject(RemoteSchedulingBackend) : inject(MockSchedulingBackend)),
+      provide: DossiersBackend,
+      useFactory: () => (remote ? inject(RemoteDossiersBackend) : inject(MockDossiersBackend)),
     },
     {
       provide: ClinicalBackend,
       useFactory: () => (remote ? inject(RemoteClinicalBackend) : inject(MockClinicalBackend)),
     },
     {
-      provide: BillingBackend,
-      useFactory: () => (remote ? inject(RemoteBillingBackend) : inject(MockBillingBackend)),
-    },
-    {
-      provide: TasksBackend,
-      useFactory: () => (remote ? inject(RemoteTasksBackend) : inject(MockTasksBackend)),
+      provide: AppointmentsBackend,
+      useFactory: () =>
+        remote ? inject(RemoteAppointmentsBackend) : inject(MockAppointmentsBackend),
     },
 
     // Language and direction must be applied before the first render; the session before guards run.

@@ -3,27 +3,29 @@
   [subtitle]="'patients.subtitle' | transloco: { count: store.results().length }"
 >
   <p-button
-    *appHasPermission="'patient.write'"
+    *appHasPermission="'patient.create'"
     [label]="'patients.newPatient' | transloco"
     icon="pi pi-plus"
     (onClick)="formOpen.set(true)"
   />
 </app-page-header>
 
-<div class="mb-4 flex flex-wrap items-center gap-3">
-  <p-iconfield class="w-full max-w-md">
-    <p-inputicon class="pi pi-search" />
-    <input
-      pInputText
-      type="search"
-      class="w-full"
-      [ngModel]="store.query()"
-      (ngModelChange)="store.search($event)"
-      [placeholder]="'patients.searchPlaceholder' | transloco"
-      autocomplete="off"
-    />
-  </p-iconfield>
-  <label class="flex items-center gap-2 text-caption text-surface-300">
+<div class="mb-4 flex flex-wrap items-end gap-3">
+  @for (f of searchFields; track f) {
+    <label class="flex w-full flex-col gap-1 text-caption text-surface-300 sm:w-[220px]">
+      {{ 'patientSearch.' + f | transloco }}
+      <input
+        pInputText
+        type="search"
+        class="w-full"
+        [ngModel]="store.filter()[f] ?? ''"
+        (ngModelChange)="setFilter(f, $event)"
+        [placeholder]="'patientSearch.' + f + 'Hint' | transloco"
+        autocomplete="off"
+      />
+    </label>
+  }
+  <label class="flex h-[42px] items-center gap-2 text-caption text-surface-300">
     <p-toggleswitch
       [ngModel]="store.includeArchived()"
       (ngModelChange)="store.setIncludeArchived($event)"
@@ -48,16 +50,17 @@
       [rowHover]="true"
       dataKey="id"
       styleClass="text-ui"
-      [tableStyle]="{ 'min-width': '720px' }"
+      [tableStyle]="{ 'min-width': '640px' }"
     >
       <ng-template #header>
         <tr>
           <th class="w-[120px]">{{ 'patients.fileNumber' | transloco }}</th>
           <th>{{ 'common.name' | transloco }}</th>
           <th class="w-[160px]">{{ 'patients.phone' | transloco }}</th>
-          <th class="w-[100px]">{{ 'patients.age' | transloco }}</th>
-          <th>{{ 'patients.primaryDoctor' | transloco }}</th>
-          <th>{{ 'patients.alerts' | transloco }}</th>
+          <th class="w-[120px]">{{ 'patients.age' | transloco }}</th>
+          @if (canReadClinical()) {
+            <th>{{ 'patients.alerts' | transloco }}</th>
+          }
         </tr>
       </ng-template>
       <ng-template #body let-p>
@@ -82,10 +85,9 @@
               p.gender === 'M' ? ('patients.male' | transloco) : ('patients.female' | transloco)
             }}</span>
           </td>
-          <td class="text-caption text-surface-300">
-            {{ staff.doctor(p.primaryDoctorId)?.nameLatin ?? '' }}
-          </td>
-          <td><app-medical-alerts [alerts]="p.alerts" /></td>
+          @if (canReadClinical()) {
+            <td><app-medical-alerts [alerts]="p.alerts" /></td>
+          }
         </tr>
       </ng-template>
     </p-table>

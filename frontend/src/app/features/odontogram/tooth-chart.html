@@ -1,0 +1,117 @@
+<section class="rounded-xl border border-surface-700 bg-surface-900 p-4">
+  <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+    <p class="min-h-[44px] flex-1 basis-[240px] content-center text-caption text-surface-300">
+      @if (selectionLabel(); as label) {
+        {{ 'common.tooth' | transloco }}
+        <span class="num ms-1 font-semibold text-surface-100">{{ label }}</span>
+      } @else if (canWrite()) {
+        {{ 'odontogram.hint' | transloco }}
+      }
+    </p>
+    <p-selectbutton
+      [ngModel]="dentition()"
+      (ngModelChange)="setDentition($event)"
+      [options]="dentitions"
+      [allowEmpty]="false"
+      size="small"
+    >
+      <ng-template #item let-d>{{ 'odontogram.' + d | transloco }}</ng-template>
+    </p-selectbutton>
+  </div>
+
+  <div class="overflow-x-auto">
+    <app-odontogram
+      class="min-w-[640px]"
+      [chart]="store.chart()"
+      [dentition]="dentition()"
+      [(selection)]="selection"
+      [readonly]="!canWrite()"
+    />
+  </div>
+  <app-odontogram-legend class="mt-2" />
+
+  @if (canWrite()) {
+    <div class="mt-4 flex flex-col gap-3 border-t border-surface-700 pt-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <p-selectbutton
+          [ngModel]="status()"
+          (ngModelChange)="status.set($event)"
+          [options]="statuses"
+          [allowEmpty]="false"
+          size="small"
+        >
+          <ng-template #item let-s>{{ 'clinicalStatus.' + s | transloco }}</ng-template>
+        </p-selectbutton>
+        <input
+          pInputText
+          pSize="small"
+          [ngModel]="note()"
+          (ngModelChange)="note.set($event)"
+          [placeholder]="'odontogram.notePlaceholder' | transloco"
+          class="h-[39px] min-w-[200px] flex-1"
+          dir="auto"
+          autocomplete="off"
+        />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        @for (c of conditions; track c) {
+          <p-button
+            [label]="'conditions.' + c | transloco"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="!selection() || store.saving()"
+            (onClick)="record(c)"
+          />
+        }
+      </div>
+    </div>
+  }
+</section>
+
+<section>
+  <h2 class="mb-2 text-meta uppercase tracking-[0.6px] text-surface-400">
+    {{ 'odontogram.history' | transloco }}
+  </h2>
+  <ul class="divide-y divide-surface-800 rounded-xl border border-surface-700 bg-surface-900">
+    @for (e of store.history(); track e.id) {
+      <li
+        class="flex min-h-[52px] items-center gap-3 px-4 py-2"
+        [class.bg-surface-800]="selection()?.fdi === e.toothFdi"
+      >
+        <span class="num w-[72px] flex-none text-caption font-semibold text-surface-100"
+          >{{ e.toothFdi }} {{ surfaces(e.toothFdi, e.surfaces) }}</span
+        >
+        <div class="min-w-0 flex-1">
+          <p class="text-caption text-surface-100">{{ 'conditions.' + e.condition | transloco }}</p>
+          <p class="flex flex-wrap gap-x-3 text-meta text-surface-400">
+            <span>{{ e.recordedAt | appDate: 'short' }}</span>
+            @if (staff.doctor(e.doctorId); as d) {
+              <span>{{ d.nameLatin }}</span>
+            }
+            @if (e.note) {
+              <span dir="auto">{{ e.note }}</span>
+            }
+          </p>
+        </div>
+        <app-status-tag [tone]="tones[e.status]">{{
+          'clinicalStatus.' + e.status | transloco
+        }}</app-status-tag>
+        @if (canVoid(e)) {
+          <p-button
+            icon="pi pi-times"
+            size="small"
+            [text]="true"
+            severity="secondary"
+            [ariaLabel]="'odontogram.void' | transloco"
+            (onClick)="askVoid(e)"
+          />
+        }
+      </li>
+    } @empty {
+      <li class="px-4 py-3 text-caption text-surface-400">
+        {{ 'odontogram.noHistory' | transloco }}
+      </li>
+    }
+  </ul>
+</section>

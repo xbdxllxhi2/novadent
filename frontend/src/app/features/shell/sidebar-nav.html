@@ -24,7 +24,7 @@
     <a
       [routerLink]="item.path"
       routerLinkActive="bg-surface-800 text-primary"
-      [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+      [routerLinkActiveOptions]="{ exact: false }"
       (click)="navigated.emit()"
       class="flex items-center gap-3 rounded-lg px-3 py-2 text-ui text-surface-300 transition-colors hover:bg-surface-800 hover:text-surface-100"
     >

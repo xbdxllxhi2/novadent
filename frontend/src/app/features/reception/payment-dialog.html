@@ -1,0 +1,107 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [dismissableMask]="true"
+  position="top"
+  [header]="(recorded() ? 'payment.done' : 'payment.title') | transloco"
+  [style]="{ width: 'min(92vw, 440px)' }"
+>
+  @if (recorded(); as p) {
+    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-caption">
+      <dt class="text-surface-400">{{ 'payment.receipt' | transloco }}</dt>
+      <dd class="num text-end text-surface-100">{{ p.number }}</dd>
+      <dt class="text-surface-400">{{ 'payment.amount' | transloco }}</dt>
+      <dd class="num text-end text-ui-lg font-semibold text-surface-100">{{ p.amount | money }}</dd>
+      <dt class="text-surface-400">{{ 'payment.method' | transloco }}</dt>
+      <dd class="text-end text-surface-100">
+        {{ p.methodDetail || ('payMethod.' + p.method | transloco) }}
+      </dd>
+    </dl>
+  } @else {
+    <div class="flex flex-col gap-4">
+      <label class="flex flex-col gap-1 text-caption text-surface-300">
+        {{ 'payment.amount' | transloco }}
+        <p-inputnumber
+          [ngModel]="amount()"
+          (ngModelChange)="amount.set($event ?? 0)"
+          [min]="0"
+          [max]="balance()"
+          [useGrouping]="true"
+          [suffix]="' ' + ('common.currency' | transloco)"
+          styleClass="w-full"
+          inputStyleClass="w-full num"
+          [invalid]="!amountValid()"
+        />
+        <span class="text-meta text-surface-400"
+          >{{ 'payment.balance' | transloco }}:
+          <span class="num">{{ balance() | money }}</span></span
+        >
+      </label>
+      <label class="flex flex-col gap-1 text-caption text-surface-300">
+        {{ 'payment.method' | transloco }}
+        <p-select
+          [ngModel]="method()"
+          (ngModelChange)="method.set($event)"
+          [options]="methods"
+          appendTo="body"
+          styleClass="w-full"
+        >
+          <ng-template #selectedItem let-m>{{ 'payMethod.' + m | transloco }}</ng-template>
+          <ng-template #item let-m>{{ 'payMethod.' + m | transloco }}</ng-template>
+        </p-select>
+      </label>
+      @if (method() === 'other') {
+        <label class="flex flex-col gap-1 text-caption text-surface-300">
+          {{ 'payment.methodDetail' | transloco }}
+          <input
+            pInputText
+            [ngModel]="methodDetail()"
+            (ngModelChange)="methodDetail.set($event)"
+            [invalid]="detailMissing()"
+            required
+            maxlength="80"
+            class="w-full"
+            dir="auto"
+            autocomplete="off"
+          />
+          @if (detailMissing()) {
+            <span class="text-danger">{{ 'common.required' | transloco }}</span>
+          }
+        </label>
+      }
+    </div>
+  }
+  <ng-template #footer>
+    @if (recorded(); as p) {
+      <p-button
+        [label]="'common.close' | transloco"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="visible.set(false)"
+      />
+      @if (canPrintReceipt()) {
+        <p-button
+          [label]="'payment.printReceipt' | transloco"
+          icon="pi pi-print"
+          (onClick)="printReceipt(p)"
+        />
+      }
+    } @else {
+      <p-button
+        [label]="'common.cancel' | transloco"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="visible.set(false)"
+      />
+      <p-button
+        [label]="'payment.record' | transloco"
+        icon="pi pi-check"
+        [disabled]="!valid()"
+        [loading]="store.saving()"
+        (onClick)="submit()"
+      />
+    }
+  </ng-template>
+</p-dialog>

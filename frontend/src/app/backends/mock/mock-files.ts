@@ -14,7 +14,13 @@ export class MockFileStore {
 
   async put(id: string, blob: Blob): Promise<void> {
     const db = await this.open();
-    await this.run(db.transaction(STORE, 'readwrite').objectStore(STORE).put(blob, id));
+    try {
+      await this.run(db.transaction(STORE, 'readwrite').objectStore(STORE).put(blob, id));
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'QuotaExceededError')
+        throw new BackendError('storageQuota');
+      throw e;
+    }
   }
 
   async get(id: string): Promise<Blob> {
@@ -29,11 +35,6 @@ export class MockFileStore {
   async delete(id: string): Promise<void> {
     const db = await this.open();
     await this.run(db.transaction(STORE, 'readwrite').objectStore(STORE).delete(id));
-  }
-
-  async clear(): Promise<void> {
-    const db = await this.open();
-    await this.run(db.transaction(STORE, 'readwrite').objectStore(STORE).clear());
   }
 
   private open(): Promise<IDBDatabase> {

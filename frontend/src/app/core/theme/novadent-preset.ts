@@ -477,6 +477,33 @@ export const NovadentPreset = definePreset(Aura, {
         },
       },
     },
+    // Aura's light defaults assume a normal surface scale; ours is inverted, which turned these
+    // borders and hovers near-black.
+    button: {
+      colorScheme: {
+        light: {
+          outlined: {
+            secondary: {
+              hoverBackground: '{surface.800}',
+              activeBackground: '{surface.700}',
+              borderColor: '{surface.600}',
+              color: '{surface.200}',
+            },
+          },
+          text: {
+            secondary: {
+              hoverBackground: '{surface.800}',
+              activeBackground: '{surface.700}',
+              color: '{surface.300}',
+            },
+          },
+        },
+        dark: {
+          outlined: { secondary: { borderColor: '{surface.600}', color: '{surface.200}' } },
+          text: { secondary: { color: '{surface.300}' } },
+        },
+      },
+    },
     tabs: {
       tablist: { background: 'transparent', borderColor: '{surface.700}' },
       tab: {

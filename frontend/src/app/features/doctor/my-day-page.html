@@ -1,0 +1,144 @@
+<app-page-header
+  [title]="'myDay.title' | transloco"
+  [subtitle]="'myDay.subtitle' | transloco: { count: waiting().length }"
+>
+  @if (canRegister()) {
+    <p-button
+      [label]="'reception.newVisit' | transloco"
+      icon="pi pi-user-plus"
+      [outlined]="true"
+      (onClick)="registerOpen.set(true)"
+    />
+  }
+</app-page-header>
+
+@if (!me()) {
+  <p class="mb-4 text-caption text-surface-400">{{ 'myDay.allDoctors' | transloco }}</p>
+}
+
+<div class="flex flex-col gap-4">
+  @if (isEmpty() && !consultations.loading()) {
+    <app-empty-state
+      icon="check-circle"
+      [title]="'myDay.emptyDay' | transloco"
+      [description]="'myDay.emptyDayHint' | transloco"
+    />
+  } @else {
+    @if (inProgress().length) {
+      <section class="rounded-xl border border-primary/40 bg-primary/5">
+        <header class="flex items-center gap-2 border-b border-primary/30 px-4 py-2.5">
+          <i class="pi pi-user-edit text-primary"></i>
+          <h2 class="text-caption font-semibold text-surface-100">
+            {{ 'myDay.inProgress' | transloco }}
+          </h2>
+        </header>
+        <div class="@container divide-y divide-surface-800 px-4">
+          @if (inProgress().length) {
+            <app-visit-head [showDoctor]="!me()" />
+          }
+          @for (c of inProgress(); track c.id) {
+            <app-visit-row [consultation]="c" [showDoctor]="!me()">
+              <p-button
+                [label]="'myDay.continue' | transloco"
+                icon="pi pi-arrow-right"
+                size="small"
+                (onClick)="open(c)"
+              />
+            </app-visit-row>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="rounded-xl border border-surface-700 bg-surface-900">
+      <header class="flex items-center gap-2 border-b border-surface-700 px-4 py-2.5">
+        <i class="pi pi-hourglass text-warn"></i>
+        <h2 class="text-caption font-semibold text-surface-100">
+          {{ 'myDay.waiting' | transloco }}
+        </h2>
+        <span
+          class="ms-auto num rounded-md bg-surface-800 px-2 py-0.5 text-meta text-surface-300"
+          >{{ waiting().length }}</span
+        >
+      </header>
+      <div class="@container divide-y divide-surface-800 px-4">
+        @if (waiting().length) {
+          <app-visit-head [showDoctor]="!me()" />
+        }
+        @for (c of waiting(); track c.id; let i = $index) {
+          <app-visit-row [consultation]="c" [index]="i" [showDoctor]="!me()">
+            <p-button
+              [label]="'myDay.takeCharge' | transloco"
+              icon="pi pi-arrow-right"
+              size="small"
+              [outlined]="true"
+              [loading]="consultations.saving() || takingChargeId() === c.id"
+              (onClick)="takeCharge(c)"
+            />
+          </app-visit-row>
+        } @empty {
+          <p class="py-3 text-caption text-surface-400">{{ 'myDay.nobodyWaiting' | transloco }}</p>
+        }
+      </div>
+    </section>
+
+    @if (done().length) {
+      <section class="rounded-xl border border-surface-700 bg-surface-900">
+        <header class="flex items-center gap-2 border-b border-surface-700 px-4 py-2.5">
+          <i class="pi pi-check-circle text-success"></i>
+          <h2 class="text-caption font-semibold text-surface-100">
+            {{ 'myDay.done' | transloco }}
+          </h2>
+          <span
+            class="ms-auto num rounded-md bg-surface-800 px-2 py-0.5 text-meta text-surface-300"
+            >{{ done().length }}</span
+          >
+        </header>
+        <div class="@container divide-y divide-surface-800 px-4">
+          @if (done().length) {
+            <app-visit-head [showDoctor]="!me()" />
+          }
+          @for (c of done(); track c.id) {
+            <app-visit-row [consultation]="c" [showDoctor]="!me()">
+              <p-button
+                [label]="'myDay.open' | transloco"
+                icon="pi pi-file"
+                size="small"
+                [text]="true"
+                severity="secondary"
+                (onClick)="open(c)"
+              />
+            </app-visit-row>
+          }
+        </div>
+      </section>
+    }
+  }
+
+  @if (canSeeAppointments()) {
+    <section class="rounded-xl border border-surface-700 bg-surface-900">
+      <header class="flex items-center gap-2 border-b border-surface-700 px-4 py-2.5">
+        <i class="pi pi-calendar text-surface-400"></i>
+        <h2 class="text-caption font-semibold text-surface-100">
+          {{ 'myDay.appointments' | transloco }}
+        </h2>
+        <a
+          routerLink="/agenda"
+          class="ms-auto text-caption font-medium text-primary hover:underline"
+          >{{ 'appointments.openAgenda' | transloco }}</a
+        >
+      </header>
+      <app-today-appointments [appointments]="plannedToday()" [showDoctor]="!me()" />
+    </section>
+  }
+</div>
+
+<app-register-visit-dialog [(visible)]="registerOpen" />
+@if (ficheFor(); as c) {
+  <app-fiche-choice-dialog
+    [(visible)]="ficheOpen"
+    [consultation]="c"
+    [existing]="ficheExisting()"
+    (chosen)="ficheChosen($event)"
+  />
+}

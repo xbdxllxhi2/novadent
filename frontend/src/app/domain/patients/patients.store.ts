@@ -1,6 +1,6 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, untracked } from '@angular/core';
 import { NotifyService } from '../../core/notify/notify.service';
-import type { ClinicalNote, Patient, PatientInput } from './patient.model';
+import type { Patient, PatientFilter, PatientInput } from './patient.model';
 import { PatientsBackend } from './patients-backend';
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -13,7 +13,7 @@ export class PatientsStore {
   private searchSeq = 0;
 
   // List / search
-  readonly query = signal('');
+  readonly filter = signal<PatientFilter>({});
   readonly includeArchived = signal(false);
   readonly results = signal<Patient[]>([]);
   readonly searching = signal(false);
@@ -21,16 +21,15 @@ export class PatientsStore {
   // Detail
   readonly current = signal<Patient | null>(null);
   readonly currentLoading = signal(false);
-  readonly notes = signal<ClinicalNote[]>([]);
   readonly saving = signal(false);
 
-  search(query = this.query(), immediate = false): void {
-    this.query.set(query);
+  search(filter = this.filter(), immediate = false): void {
+    this.filter.set(filter);
     if (this.searchTimer) clearTimeout(this.searchTimer);
     const run = () => {
       const seq = ++this.searchSeq;
       this.searching.set(true);
-      this.backend.search(query, { includeArchived: this.includeArchived() }).subscribe({
+      this.backend.search(filter, { includeArchived: this.includeArchived() }).subscribe({
         next: (list) => {
           if (seq !== this.searchSeq) return;
           this.results.set(list);
@@ -49,11 +48,12 @@ export class PatientsStore {
 
   setIncludeArchived(value: boolean): void {
     this.includeArchived.set(value);
-    this.search(this.query(), true);
+    this.search(this.filter(), true);
   }
 
   load(id: string): void {
-    if (this.current()?.id !== id) this.current.set(null);
+    // Called from page effects: tracking `current` here would reload the page forever.
+    if (untracked(this.current)?.id !== id) this.current.set(null);
     this.currentLoading.set(true);
     this.backend.get(id).subscribe({
       next: (p) => {
@@ -114,44 +114,6 @@ export class PatientsStore {
         this.notify.success(archived ? 'notify.patientArchived' : 'notify.patientRestored');
       },
       error: (e) => this.notify.failure(e),
-    });
-  }
-
-  loadNotes(patientId: string): void {
-    this.backend
-      .listNotes(patientId)
-      .subscribe({ next: (n) => this.notes.set(n), error: (e) => this.notify.failure(e) });
-  }
-
-  addNote(patientId: string, body: string, done?: () => void): void {
-    this.saving.set(true);
-    this.backend.addNote(patientId, body).subscribe({
-      next: (n) => {
-        this.saving.set(false);
-        this.notes.update((list) => [n, ...list]);
-        this.notify.success('notify.noteSaved');
-        done?.();
-      },
-      error: (e) => {
-        this.saving.set(false);
-        this.notify.failure(e);
-      },
-    });
-  }
-
-  updateNote(noteId: string, body: string, done?: () => void): void {
-    this.saving.set(true);
-    this.backend.updateNote(noteId, body).subscribe({
-      next: (n) => {
-        this.saving.set(false);
-        this.notes.update((list) => list.map((x) => (x.id === noteId ? n : x)));
-        this.notify.success('notify.noteSaved');
-        done?.();
-      },
-      error: (e) => {
-        this.saving.set(false);
-        this.notify.failure(e);
-      },
     });
   }
 }

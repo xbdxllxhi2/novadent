@@ -4,6 +4,7 @@
   [modal]="true"
   [draggable]="false"
   [dismissableMask]="true"
+  position="top"
   [header]="(isEdit() ? 'patients.editPatient' : 'patients.newPatient') | transloco"
   [style]="{ width: 'min(96vw, 760px)' }"
   [breakpoints]="{ '640px': '96vw' }"
@@ -62,7 +63,7 @@
           {{ 'patients.birthDate' | transloco }}
           <p-datepicker
             formControlName="birthDate"
-            dateFormat="dd/mm/yy"
+            dateFormat="d M yy"
             [maxDate]="maxDate"
             [showIcon]="true"
             [showButtonBar]="true"
@@ -92,15 +93,13 @@
           </p-inputgroup>
           @if (form.controls.phone.touched && form.controls.phone.invalid) {
             <span class="text-danger">{{ 'patientForm.phoneInvalid' | transloco }}</span>
-          } @else {
-            <span class="text-meta text-surface-400">{{
-              'patientForm.phoneHint' | transloco
-            }}</span>
           }
         </label>
         <label class="flex flex-col gap-1 text-caption text-surface-300">
-          {{ 'patientForm.phone2' | transloco }}
-          <span class="text-surface-400">({{ 'common.optional' | transloco }})</span>
+          <span
+            >{{ 'patientForm.phone2' | transloco }}
+            <span class="text-surface-400">({{ 'common.optional' | transloco }})</span></span
+          >
           <p-inputgroup dir="ltr">
             <p-inputgroup-addon>+222</p-inputgroup-addon>
             <input
@@ -117,22 +116,13 @@
           <input pInputText formControlName="address" autocomplete="off" />
         </label>
         <label class="flex flex-col gap-1 text-caption text-surface-300">
-          {{ 'patients.primaryDoctor' | transloco }}
-          <p-select
-            formControlName="primaryDoctorId"
-            [options]="staff.activeDoctors()"
-            optionLabel="nameLatin"
-            optionValue="id"
-            [showClear]="true"
-            [placeholder]="'common.none' | transloco"
-            appendTo="body"
-            styleClass="w-full"
-          />
+          {{ 'patientForm.profession' | transloco }}
+          <input pInputText formControlName="profession" autocomplete="off" />
         </label>
       </div>
     </section>
 
-    <section>
+    <section [hidden]="!canEditMedical()">
       <div class="mb-2 flex items-center justify-between">
         <h3 class="text-meta uppercase tracking-[0.6px] text-surface-400">
           {{ 'patientForm.medical' | transloco }}

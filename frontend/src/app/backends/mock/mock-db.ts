@@ -8,43 +8,29 @@ export interface Identified {
 
 export type CollectionName =
   | 'patients'
-  | 'clinicalNotes'
   | 'doctors'
-  | 'chairs'
   | 'staffUsers'
   | 'roles'
   | 'clinicSettings'
+  | 'dossiers'
+  | 'consultations'
   | 'appointments'
-  | 'blockedTimes'
-  | 'procedures'
   | 'chartEntries'
-  | 'treatmentPlans'
-  | 'invoices'
-  | 'payments'
-  | 'documents'
   | 'attachments'
-  | 'tasks'
-  | 'messages';
+  | 'credentials';
 
 export const COLLECTION_NAMES: CollectionName[] = [
   'patients',
-  'clinicalNotes',
   'doctors',
-  'chairs',
   'staffUsers',
   'roles',
   'clinicSettings',
+  'dossiers',
+  'consultations',
   'appointments',
-  'blockedTimes',
-  'procedures',
   'chartEntries',
-  'treatmentPlans',
-  'invoices',
-  'payments',
-  'documents',
   'attachments',
-  'tasks',
-  'messages',
+  'credentials',
 ];
 
 export interface SeedData {
@@ -82,28 +68,13 @@ export class MockDb {
     return readJson<MockMeta>(META_KEY);
   }
 
-  /** Next value of a named sequence (`patientFile`, `invoice-2026`), persisted. */
+  /** Next value of a named sequence (`patientFile`), persisted. */
   nextSequence(name: string): number {
     const counters = readJson<Record<string, number>>(COUNTERS_KEY) ?? {};
     const next = (counters[name] ?? 0) + 1;
     counters[name] = next;
     writeJson(COUNTERS_KEY, counters);
     return next;
-  }
-
-  /** Clears every collection and reseeds. */
-  reset(): void {
-    // Attached files live in IndexedDB; drop them with the metadata (fire and forget).
-    try {
-      indexedDB.deleteDatabase('novadent-mock-files');
-    } catch {
-      // IndexedDB unavailable: nothing to clear.
-    }
-    for (const name of COLLECTION_NAMES) localStorage.removeItem(PREFIX + name);
-    localStorage.removeItem(META_KEY);
-    localStorage.removeItem(COUNTERS_KEY);
-    this.cache.clear();
-    this.seed();
   }
 
   /** @internal */
@@ -133,7 +104,7 @@ export class MockDb {
   }
 
   private seed(): void {
-    const data = buildSeedData(new Date());
+    const data = buildSeedData();
     for (const name of COLLECTION_NAMES) this.writeAll(name, data.collections[name]);
     writeJson(COUNTERS_KEY, data.counters);
     writeJson(META_KEY, {

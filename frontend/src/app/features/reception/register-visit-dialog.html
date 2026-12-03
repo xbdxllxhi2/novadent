@@ -1,0 +1,131 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [dismissableMask]="true"
+  position="top"
+  [header]="'visit.title' | transloco"
+  [style]="{ width: 'min(96vw, 640px)' }"
+>
+  <div class="flex flex-col gap-5">
+    <section>
+      <h3 class="mb-2 text-meta uppercase tracking-[0.6px] text-surface-400">
+        {{ 'visit.patient' | transloco }}
+      </h3>
+      @if (selectedPatient(); as p) {
+        <div
+          class="flex items-center gap-3 rounded-lg border border-surface-700 bg-surface-950 px-3 py-2"
+        >
+          <span
+            class="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-primary/15 text-caption font-semibold text-primary"
+            >{{ p.firstNameLatin.slice(0, 1) + p.lastNameLatin.slice(0, 1) }}</span
+          >
+          <a
+            [routerLink]="['/patients', p.id]"
+            class="min-w-0 flex-1 rounded-md hover:underline"
+            (click)="visible.set(false)"
+          >
+            <app-patient-name [patient]="p" />
+            <p class="text-meta text-surface-400">
+              <span class="num">{{ p.fileNumber }}</span>
+              <span class="num ms-2" dir="ltr">{{ p.phone | phone }}</span>
+            </p>
+          </a>
+          @if (!lockedPatient()) {
+            <p-button
+              icon="pi pi-times"
+              size="small"
+              [text]="true"
+              severity="secondary"
+              [ariaLabel]="'common.clearSelection' | transloco"
+              (onClick)="clearPatient()"
+            />
+          }
+        </div>
+      } @else {
+        <div class="flex flex-wrap items-center gap-2">
+          <app-patient-search
+            class="flex-1 basis-[320px]"
+            [autofocus]="true"
+            (picked)="choosePatient($event)"
+          />
+          @if (canCreatePatient()) {
+            <p-button
+              [label]="'visit.newPatient' | transloco"
+              icon="pi pi-plus"
+              [outlined]="true"
+              (onClick)="newPatientOpen.set(true)"
+            />
+          }
+        </div>
+        @if (submitted() && !selectedPatient()) {
+          <p class="mt-1 text-caption text-danger">{{ 'common.required' | transloco }}</p>
+        }
+      }
+    </section>
+
+    @if (selectedPatient()) {
+      <section class="grid gap-3 sm:grid-cols-2">
+        <label class="flex flex-col gap-1 text-caption text-surface-300">
+          {{ 'visit.doctor' | transloco }}
+          <p-select
+            [ngModel]="doctorId()"
+            (ngModelChange)="doctorId.set($event)"
+            [options]="staff.activeDoctors()"
+            optionLabel="nameLatin"
+            optionValue="id"
+            appendTo="body"
+            styleClass="w-full"
+            [invalid]="submitted() && !doctorId()"
+          />
+        </label>
+        @if (canCharge()) {
+          <label class="flex flex-col gap-1 text-caption text-surface-300">
+            {{ 'visit.fee' | transloco }}
+            <p-inputnumber
+              [ngModel]="fee()"
+              (ngModelChange)="fee.set($event)"
+              [min]="0"
+              [useGrouping]="true"
+              [suffix]="' ' + ('common.currency' | transloco)"
+              styleClass="w-full"
+              inputStyleClass="w-full num"
+            />
+            <span class="text-meta text-surface-400">{{ 'visit.feeHint' | transloco }}</span>
+          </label>
+        }
+        <label class="flex flex-col gap-1 text-caption text-surface-300 sm:col-span-2">
+          {{ 'visit.reason' | transloco }}
+          <input
+            pInputText
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event)"
+            [placeholder]="'visit.reasonPlaceholder' | transloco"
+            class="w-full"
+            dir="auto"
+            autocomplete="off"
+          />
+        </label>
+      </section>
+    }
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | transloco"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="visible.set(false)"
+    />
+    <p-button
+      [label]="'visit.register' | transloco"
+      icon="pi pi-check"
+      [disabled]="!valid()"
+      [loading]="consultations.saving()"
+      (onClick)="submit()"
+    />
+  </ng-template>
+</p-dialog>
+
+<app-patient-form-dialog [(visible)]="newPatientOpen" [patient]="null" (saved)="created($event)" />

@@ -1,0 +1,50 @@
+<i class="pi pi-search ms-3 flex-none text-surface-400" aria-hidden="true"></i>
+<p-autocomplete
+  class="min-w-0 flex-1"
+  [ngModel]="query()"
+  (ngModelChange)="query.set($event)"
+  [suggestions]="suggestions()"
+  (completeMethod)="search($event)"
+  (onSelect)="pick($event)"
+  [minLength]="minLength()"
+  [delay]="200"
+  [optionLabel]="patientLabel"
+  [placeholder]="'patientSearch.' + field() + 'Hint' | transloco"
+  inputStyleClass="w-full !border-0 !bg-transparent !shadow-none"
+  styleClass="w-full"
+  appendTo="body"
+  [showEmptyMessage]="true"
+  [emptyMessage]="'patients.noResults' | transloco"
+  [autofocus]="autofocus()"
+>
+  <ng-template #item let-patient>
+    <div class="flex w-full items-center justify-between gap-4">
+      <app-patient-name [patient]="patient" />
+      <span class="num flex gap-3 whitespace-nowrap text-caption text-surface-400">
+        <span>{{ patient.fileNumber }}</span>
+        <span dir="ltr">{{ patient.phone | phone }}</span>
+      </span>
+    </div>
+  </ng-template>
+</p-autocomplete>
+<div
+  role="group"
+  [attr.aria-label]="'patientSearch.by' | transloco"
+  class="mx-1 flex flex-none basis-full items-center gap-0.5 pb-1 sm:basis-auto sm:pb-0"
+>
+  @for (f of fields; track f) {
+    <button
+      type="button"
+      class="h-8 rounded-md px-2.5 text-caption transition-colors"
+      [class]="
+        field() === f
+          ? 'bg-primary/15 font-medium text-primary'
+          : 'text-surface-400 hover:bg-surface-800 hover:text-surface-100'
+      "
+      [attr.aria-pressed]="field() === f"
+      (click)="setField(f)"
+    >
+      {{ (f === 'fileNumber' ? 'patients.fileNumber' : 'patientSearch.' + f) | transloco }}
+    </button>
+  }
+</div>

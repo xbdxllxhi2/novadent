@@ -1,6 +1,12 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
+import { AuthStore } from './core/auth/auth.store';
+import { homeRedirectGuard } from './core/auth/home-redirect.guard';
+import { unsavedChangesGuard } from './core/confirm/unsaved-changes.service';
 import { permissionGuard } from './core/auth/permission.guard';
+import { ROLE_PERMISSIONS, USER_PERMISSIONS } from './core/auth/permission.model';
+import { SETTINGS_LINKS, SETTINGS_PERMISSIONS } from './features/settings/settings-links';
 
 export const routes: Routes = [
   {
@@ -13,16 +19,18 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/forbidden-page').then((m) => m.ForbiddenPage),
   },
   {
-    path: 'print/document/:id',
-    canActivate: [authGuard, permissionGuard('document.read')],
+    path: 'print/prescription/:id',
+    canActivate: [authGuard, permissionGuard('dossier.read')],
     loadComponent: () =>
-      import('./features/documents/document-print-page').then((m) => m.DocumentPrintPage),
+      import('./features/consultations/prescription-print-page').then(
+        (m) => m.PrescriptionPrintPage,
+      ),
   },
   {
-    path: 'print/invoice/:id',
-    canActivate: [authGuard, permissionGuard('invoice.read')],
+    path: 'print/receipt/:id/:paymentId',
+    canActivate: [authGuard, permissionGuard('receipt.print')],
     loadComponent: () =>
-      import('./features/billing/invoice-print-page').then((m) => m.InvoicePrintPage),
+      import('./features/reception/receipt-print-page').then((m) => m.ReceiptPrintPage),
   },
   {
     path: '',
@@ -30,10 +38,23 @@ export const routes: Routes = [
     canActivateChild: [authGuard],
     loadComponent: () => import('./features/shell/app-shell').then((m) => m.AppShell),
     children: [
+      { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },
       {
-        path: '',
-        pathMatch: 'full',
-        loadComponent: () => import('./features/home/home-page').then((m) => m.HomePage),
+        path: 'reception',
+        canActivate: [permissionGuard('reception.read')],
+        loadComponent: () =>
+          import('./features/reception/reception-page').then((m) => m.ReceptionPage),
+      },
+      {
+        path: 'my-day',
+        canActivate: [permissionGuard('consultation.write')],
+        loadComponent: () => import('./features/doctor/my-day-page').then((m) => m.MyDayPage),
+      },
+      {
+        path: 'agenda',
+        canActivate: [permissionGuard('appointment.read')],
+        loadComponent: () =>
+          import('./features/appointments/agenda-page').then((m) => m.AgendaPage),
       },
       {
         path: 'patients',
@@ -45,136 +66,57 @@ export const routes: Routes = [
         path: 'patients/:id',
         canActivate: [permissionGuard('patient.read')],
         loadComponent: () => import('./features/patients/patient-page').then((m) => m.PatientPage),
+      },
+      {
+        path: 'history',
+        canActivate: [permissionGuard('history.read')],
+        loadComponent: () => import('./features/history/history-page').then((m) => m.HistoryPage),
+      },
+      {
+        path: 'dossiers/:id',
+        canDeactivate: [unsavedChangesGuard],
+        canActivate: [permissionGuard('dossier.read')],
+        loadComponent: () => import('./features/dossiers/dossier-page').then((m) => m.DossierPage),
+      },
+      {
+        path: 'consultations/:id',
+        canDeactivate: [unsavedChangesGuard],
+        canActivate: [permissionGuard('consultation.read')],
+        loadComponent: () =>
+          import('./features/consultations/consultation-page').then((m) => m.ConsultationPage),
+      },
+      {
+        path: 'settings',
+        canActivate: [permissionGuard(...SETTINGS_PERMISSIONS)],
+        loadComponent: () =>
+          import('./features/settings/settings-page').then((m) => m.SettingsPage),
         children: [
           {
             path: '',
             pathMatch: 'full',
-            loadComponent: () =>
-              import('./features/patients/patient-overview-tab').then((m) => m.PatientOverviewTab),
+            redirectTo: () => {
+              const auth = inject(AuthStore);
+              return SETTINGS_LINKS.find((l) => auth.canAny(...l.anyOf))?.path ?? 'general';
+            },
           },
-          {
-            path: 'chart',
-            canActivate: [permissionGuard('chart.read')],
-            loadComponent: () =>
-              import('./features/patients/patient-chart-tab').then((m) => m.PatientChartTab),
-          },
-          {
-            path: 'plans',
-            canActivate: [permissionGuard('plan.read')],
-            loadComponent: () =>
-              import('./features/patients/patient-plans-tab').then((m) => m.PatientPlansTab),
-          },
-          {
-            path: 'appointments',
-            canActivate: [permissionGuard('appointment.read')],
-            loadComponent: () =>
-              import('./features/patients/patient-appointments-tab').then(
-                (m) => m.PatientAppointmentsTab,
-              ),
-          },
-          {
-            path: 'invoices',
-            canActivate: [permissionGuard('invoice.read')],
-            loadComponent: () =>
-              import('./features/patients/patient-invoices-tab').then((m) => m.PatientInvoicesTab),
-          },
-          {
-            path: 'notes',
-            canActivate: [permissionGuard('note.read')],
-            loadComponent: () =>
-              import('./features/patients/patient-notes-tab').then((m) => m.PatientNotesTab),
-          },
-          {
-            path: 'documents',
-            canActivate: [permissionGuard('document.read')],
-            loadComponent: () =>
-              import('./features/patients/patient-documents-tab').then(
-                (m) => m.PatientDocumentsTab,
-              ),
-          },
-          {
-            path: 'attachments',
-            canActivate: [permissionGuard('attachment.read')],
-            loadComponent: () =>
-              import('./features/patients/patient-attachments-tab').then(
-                (m) => m.PatientAttachmentsTab,
-              ),
-          },
-          {
-            path: 'timeline',
-            loadComponent: () =>
-              import('./features/patients/patient-timeline-tab').then((m) => m.PatientTimelineTab),
-          },
-        ],
-      },
-      {
-        path: 'waiting-room',
-        canActivate: [permissionGuard('appointment.read')],
-        loadComponent: () =>
-          import('./features/waiting-room/waiting-room-page').then((m) => m.WaitingRoomPage),
-      },
-      {
-        path: 'scheduler',
-        canActivate: [permissionGuard('appointment.read')],
-        loadComponent: () =>
-          import('./features/scheduler/scheduler-page').then((m) => m.SchedulerPage),
-      },
-      {
-        path: 'billing/invoices',
-        canActivate: [permissionGuard('invoice.read')],
-        loadComponent: () => import('./features/billing/invoices-page').then((m) => m.InvoicesPage),
-      },
-      {
-        path: 'billing/invoices/:id',
-        canActivate: [permissionGuard('invoice.read')],
-        loadComponent: () => import('./features/billing/invoice-page').then((m) => m.InvoicePage),
-      },
-      {
-        path: 'billing/reports/production',
-        canActivate: [permissionGuard('report.production')],
-        loadComponent: () =>
-          import('./features/billing/production-report-page').then((m) => m.ProductionReportPage),
-      },
-      {
-        path: 'settings',
-        canActivate: [permissionGuard('settings.read')],
-        loadComponent: () =>
-          import('./features/settings/settings-page').then((m) => m.SettingsPage),
-        children: [
-          { path: '', pathMatch: 'full', redirectTo: 'general' },
           {
             path: 'general',
+            canDeactivate: [unsavedChangesGuard],
+            canActivate: [permissionGuard('settings.clinic')],
             loadComponent: () =>
               import('./features/settings/general-settings').then((m) => m.GeneralSettings),
           },
           {
-            path: 'hours',
+            path: 'users',
+            canActivate: [permissionGuard(...USER_PERMISSIONS)],
             loadComponent: () =>
-              import('./features/settings/clinic-hours-editor').then((m) => m.ClinicHoursEditor),
+              import('./features/settings/users-settings').then((m) => m.UsersSettings),
           },
           {
-            path: 'doctors-chairs',
+            path: 'roles',
+            canActivate: [permissionGuard(...ROLE_PERMISSIONS)],
             loadComponent: () =>
-              import('./features/settings/doctors-chairs-settings').then(
-                (m) => m.DoctorsChairsSettings,
-              ),
-          },
-          {
-            path: 'procedures',
-            canActivate: [permissionGuard('procedure.read')],
-            loadComponent: () =>
-              import('./features/settings/procedures-settings').then((m) => m.ProceduresSettings),
-          },
-          {
-            path: 'staff',
-            canActivate: [permissionGuard('staff.read', 'staff.manage')],
-            loadComponent: () =>
-              import('./features/settings/staff-roles-settings').then((m) => m.StaffRolesSettings),
-          },
-          {
-            path: 'demo',
-            loadComponent: () =>
-              import('./features/settings/demo-data-settings').then((m) => m.DemoDataSettings),
+              import('./features/settings/roles-settings').then((m) => m.RolesSettings),
           },
         ],
       },

@@ -15,7 +15,6 @@
  */
 @theme {
   --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', system-ui, sans-serif;
-  --font-mono-fin: 'IBM Plex Mono', ui-monospace, monospace;
 
   --animate-fade-in-up: fade-in-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 
@@ -29,15 +28,14 @@
      overridden under .dark below. */
   --color-surface-chrome: #eef2f4;
 
-  /* Type scale: the global font-size knob. Templates say what a piece of text IS (text-ui,
-     text-meta, ...), never how many pixels it gets. Every step is multiplied by --type-scale so a
-     single variable on <html> backs the "text size" setting. */
-  --text-fine: calc(10px * var(--type-scale, 1)); /* mini labels, gutters */
-  --text-meta: calc(12px * var(--type-scale, 1)); /* eyebrows, timestamps, hints */
-  --text-caption: calc(13.5px * var(--type-scale, 1)); /* secondary UI, metadata rows */
-  --text-ui: calc(14.5px * var(--type-scale, 1)); /* primary UI text */
-  --text-ui-lg: calc(15.5px * var(--type-scale, 1)); /* emphasized rows */
-  --text-body: calc(17px * var(--type-scale, 1)); /* long-form text */
+  /* Type scale. Templates say what a piece of text IS (text-ui, text-meta, ...), never how many
+     pixels it gets. Large on purpose, with no user setting. */
+  --text-fine: 11px; /* mini labels, gutters */
+  --text-meta: 13.2px; /* eyebrows, timestamps, hints */
+  --text-caption: 14.85px; /* secondary UI, metadata rows */
+  --text-ui: 15.95px; /* primary UI text */
+  --text-ui-lg: 17.05px; /* emphasized rows */
+  --text-body: 18.7px; /* long-form text */
 }
 
 .dark {
@@ -94,8 +92,26 @@ app-root {
 
 /* Numbers that must align in columns: amounts, times, file numbers. */
 .num {
-  font-family: var(--font-mono-fin);
   font-variant-numeric: tabular-nums;
+}
+
+/* With pTextarea [autoResize]: grows with its text up to three lines, then scrolls. The inline
+   height PrimeNG sets forgets the border, so browsers that can size the box themselves do. */
+.grow-3-lines {
+  max-height: calc(3lh + 1.25rem);
+  overflow-y: auto !important;
+  resize: none;
+}
+@supports (field-sizing: content) {
+  .grow-3-lines {
+    field-sizing: content;
+    height: auto !important;
+  }
+}
+
+/* One sentence per line in confirmations: the translations carry the line breaks. */
+.p-confirmdialog-message {
+  white-space: pre-line;
 }
 
 ::selection {
@@ -153,6 +169,9 @@ app-root {
 }
 
 @media print {
+  .p-toast {
+    display: none !important;
+  }
   .no-print {
     display: none !important;
   }
@@ -161,35 +180,4 @@ app-root {
     background: #fff !important;
     color: #000 !important;
   }
-}
-
-/* Scheduler grid: slot lines every 15 minutes (hour lines stronger), closed hours shading, and the
-   hatched blocked bands. --slot-h is set per column by the component. */
-.scheduler-column {
-  background-image:
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent calc(var(--slot-h, 28px) * 4 - 1px),
-      color-mix(in srgb, var(--p-surface-700), transparent 0%) calc(var(--slot-h, 28px) * 4 - 1px),
-      color-mix(in srgb, var(--p-surface-700), transparent 0%) calc(var(--slot-h, 28px) * 4)
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent calc(var(--slot-h, 28px) - 1px),
-      color-mix(in srgb, var(--p-surface-700), transparent 55%) calc(var(--slot-h, 28px) - 1px),
-      color-mix(in srgb, var(--p-surface-700), transparent 55%) var(--slot-h, 28px)
-    );
-}
-.scheduler-closed {
-  background: color-mix(in srgb, var(--p-surface-800), transparent 35%);
-}
-.scheduler-blocked {
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--p-surface-700), transparent 40%) 0 6px,
-    transparent 6px 12px
-  );
-  border-block: 1px dashed var(--p-surface-600);
 }

@@ -1,0 +1,60 @@
+<section class="overflow-hidden rounded-xl border border-surface-700 bg-surface-900">
+  <div class="flex items-center justify-between gap-2 border-b border-surface-700 px-4 py-2.5">
+    <h2 class="text-ui-lg font-semibold">{{ 'staff.users' | transloco }}</h2>
+    @if (canCreate()) {
+      <p-button
+        [label]="'staff.newUser' | transloco"
+        icon="pi pi-plus"
+        size="small"
+        (onClick)="edit()"
+      />
+    }
+  </div>
+  <p-table [value]="staff.users()" styleClass="text-ui" [tableStyle]="{ 'min-width': '720px' }">
+    <ng-template #header>
+      <tr>
+        <th>{{ 'staff.displayName' | transloco }}</th>
+        <th>{{ 'staff.username' | transloco }}</th>
+        <th>{{ 'staff.role' | transloco }}</th>
+        <th>{{ 'staff.specialty' | transloco }}</th>
+        <th class="w-[100px]">{{ 'common.status' | transloco }}</th>
+        <th class="w-[60px]"></th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-u>
+      <tr>
+        <td class="text-surface-100">{{ u.displayName }}</td>
+        <td class="text-caption text-surface-300" dir="ltr">{{ u.username }}</td>
+        <td class="text-caption text-surface-300">{{ roleName(u) }}</td>
+        <td class="text-caption text-surface-300">
+          <span class="flex flex-wrap gap-1">
+            @for (s of specialties(u); track s) {
+              <app-specialty-tag [specialty]="s" />
+            } @empty {
+              -
+            }
+          </span>
+        </td>
+        <td>
+          <app-status-tag [tone]="u.active ? 'success' : 'neutral'">{{
+            (u.active ? 'common.active' : 'common.inactive') | transloco
+          }}</app-status-tag>
+        </td>
+        <td class="text-end">
+          @if (canEdit(u)) {
+            <p-button
+              icon="pi pi-pencil"
+              size="small"
+              [text]="true"
+              severity="secondary"
+              [ariaLabel]="'common.edit' | transloco"
+              (onClick)="edit(u)"
+            />
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</section>
+
+<app-user-dialog [(visible)]="open" [user]="editing()" />

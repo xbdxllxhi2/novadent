@@ -1,0 +1,531 @@
+@if (store.current(); as c) {
+  <app-page-header
+    [title]="'consultation.titleOn' | transloco: { date: c.arrivedAt | appDate: 'long' }"
+    [crumbs]="crumbs()"
+  >
+    <div headerTags class="flex flex-wrap items-center gap-2">
+      @if (canReadClinical() && c.specialty; as s) {
+        <app-specialty-tag [specialty]="s" />
+      }
+      <app-status-tag [tone]="statusTone(c.status)">{{
+        'consultStatus.' + c.status | transloco
+      }}</app-status-tag>
+    </div>
+    <div headerFacts class="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+      @if (staff.doctor(c.doctorId); as d) {
+        <app-fact [label]="'common.doctor' | transloco"
+          ><span>{{ d.nameLatin }}</span></app-fact
+        >
+      }
+      <app-fact [label]="'consultation.arrivedAt' | transloco">{{
+        c.arrivedAt | appDate: 'dateTime'
+      }}</app-fact>
+      @if (c.startedAt) {
+        <app-fact [label]="'consultation.startedAt' | transloco">{{
+          c.startedAt | appDate: 'time'
+        }}</app-fact>
+      }
+      @if (c.finishedAt) {
+        <app-fact [label]="'consultation.finishedAt' | transloco">{{
+          c.finishedAt | appDate: 'time'
+        }}</app-fact>
+      }
+    </div>
+    @if (canEdit() && c.status === 'waiting') {
+      <p-button
+        [label]="'consultation.start' | transloco"
+        icon="pi pi-play"
+        size="small"
+        [loading]="store.saving() || ficheLoading()"
+        (onClick)="start()"
+      />
+    }
+    @if (canEdit() && c.status === 'in-progress') {
+      <p-button
+        [label]="'consultation.finish' | transloco"
+        icon="pi pi-check"
+        size="small"
+        severity="success"
+        [loading]="store.saving()"
+        (onClick)="finish()"
+      />
+    }
+  </app-page-header>
+
+  <header
+    class="mb-4 flex flex-wrap items-start justify-between gap-4 rounded-xl border border-surface-700 bg-surface-900 px-5 py-4"
+  >
+    <div class="flex min-w-0 items-start gap-4">
+      @if (patient(); as p) {
+        <a
+          [routerLink]="['/patients', p.id]"
+          class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-primary/15 text-ui-lg font-semibold text-primary"
+          >{{ p.firstNameLatin.slice(0, 1) + p.lastNameLatin.slice(0, 1) }}</a
+        >
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-[20px] font-semibold leading-tight">
+              <a [routerLink]="['/patients', p.id]" class="hover:underline"
+                ><app-patient-name [patient]="p"
+              /></a>
+            </h2>
+          </div>
+          <app-patient-facts [patient]="p"> </app-patient-facts>
+        </div>
+      } @else {
+        <app-loading-block [rows]="2" height="1.5rem" class="w-[260px]" />
+      }
+    </div>
+  </header>
+
+  @if (c.status === 'cancelled') {
+    <p-message
+      severity="warn"
+      size="small"
+      styleClass="mb-4"
+      [text]="'consultation.cancelledNotice' | transloco"
+    />
+  }
+
+  <!-- Payment: main content for the desk, beside the consultation for clinicians -->
+  <ng-template #paymentCard>
+    <section class="rounded-xl border border-surface-700 bg-surface-900 p-5">
+      <h2 class="mb-3 flex min-h-[35px] items-center justify-between text-ui-lg font-semibold">
+        {{ 'consultation.payment' | transloco }}
+        <app-status-tag [tone]="payTone()">{{
+          'payState.' + payState() | transloco
+        }}</app-status-tag>
+      </h2>
+      <dl class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-caption">
+        <dt class="text-surface-400">{{ 'consultation.fee' | transloco }}</dt>
+        <dd class="num flex items-center justify-end gap-1 text-surface-100">
+          @if (canSetFee()) {
+            <p-button
+              icon="pi pi-pencil"
+              size="small"
+              [text]="true"
+              severity="secondary"
+              [ariaLabel]="'reception.setFee' | transloco"
+              (onClick)="feeOpen.set(true)"
+            />
+          }
+          {{
+            c.consultationFee === null
+              ? ('payState.unset' | transloco)
+              : (c.consultationFee | money)
+          }}
+        </dd>
+        <dt class="text-surface-400">{{ 'consultation.treatmentAmount' | transloco }}</dt>
+        <dd class="num text-end text-surface-100">
+          @if (editing() && canPrice()) {
+            <p-inputnumber
+              [ngModel]="treatment()"
+              (ngModelChange)="treatment.set($event)"
+              [min]="0"
+              [useGrouping]="true"
+              [suffix]="' ' + ('common.currency' | transloco)"
+              size="small"
+              styleClass="w-full"
+              inputStyleClass="w-full num text-end"
+              [placeholder]="'payState.unset' | transloco"
+              [ariaLabel]="'consultation.treatmentAmount' | transloco"
+            />
+          } @else {
+            {{
+              c.treatmentAmount === null
+                ? ('consultation.treatmentUnset' | transloco)
+                : (c.treatmentAmount | money)
+            }}
+          }
+        </dd>
+      </dl>
+      <dl
+        class="mt-3 grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-2 border-t border-surface-700 pt-3 text-caption"
+      >
+        <dt class="text-surface-400">{{ 'consultation.total' | transloco }}</dt>
+        <dd class="num text-end text-surface-100">{{ total() | money }}</dd>
+        <dt class="text-surface-400">{{ 'reception.paidLabel' | transloco }}</dt>
+        <dd class="num text-end text-surface-100">{{ c.paid | money }}</dd>
+        <dt class="font-medium text-surface-100">{{ 'payment.balance' | transloco }}</dt>
+        <dd
+          class="num text-end text-ui-lg font-semibold"
+          [class.text-danger]="balance() > 0"
+          [class.text-surface-100]="balance() === 0"
+        >
+          {{ balance() | money }}
+        </dd>
+      </dl>
+      @if (c.payments.length) {
+        <div class="@container mt-3 border-t border-surface-700 pt-3">
+          <h3 class="text-caption font-medium text-surface-100">
+            {{ 'payment.history' | transloco }}
+          </h3>
+          <div class="divide-y divide-surface-700">
+            @for (p of c.payments; track p.id) {
+              <div class="grid grid-cols-2 gap-x-4 gap-y-2 py-2.5 @md:grid-cols-[2fr_1fr_1fr_1fr]">
+                <app-fact [label]="'common.date' | transloco"
+                  ><span class="num">{{ p.at | appDate: 'dateTime' }}</span></app-fact
+                >
+                <app-fact [label]="'payment.amount' | transloco"
+                  ><span class="num">{{ p.amount | money }}</span></app-fact
+                >
+                <app-fact [label]="'payment.method' | transloco">{{
+                  p.methodDetail || ('payMethod.' + p.method | transloco)
+                }}</app-fact>
+                <app-fact [label]="'payment.receipt' | transloco">
+                  @if (canPrintReceipt()) {
+                    <a
+                      [routerLink]="['/print/receipt', c.id, p.id]"
+                      class="num inline-flex items-center gap-1.5 text-primary hover:underline"
+                      ><i class="pi pi-print text-meta"></i>{{ p.number }}</a
+                    >
+                  } @else {
+                    <span class="num">{{ p.number }}</span>
+                  }
+                </app-fact>
+              </div>
+            }
+          </div>
+        </div>
+      }
+      @if (canPay()) {
+        <p-button
+          [label]="'reception.collect' | transloco"
+          icon="pi pi-money-bill"
+          size="small"
+          styleClass="mt-4 w-full"
+          (onClick)="payOpen.set(true)"
+        />
+      }
+    </section>
+  </ng-template>
+
+  <ng-template #nextAppointmentCard>
+    @if (canSeeAppointments()) {
+      <section class="rounded-xl border border-surface-700 bg-surface-900 p-5">
+        <div class="mb-3 flex min-h-[35px] items-center justify-between gap-2">
+          <h2 class="text-ui-lg font-semibold">{{ 'appointments.nextVisit' | transloco }}</h2>
+          @if (canBook() && patient()) {
+            <p-button
+              [label]="'appointments.plan' | transloco"
+              icon="pi pi-calendar-plus"
+              size="small"
+              [outlined]="true"
+              severity="secondary"
+              (onClick)="apptOpen.set(true)"
+            />
+          }
+        </div>
+        @if (nextAppointment(); as a) {
+          <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-caption">
+            <dt class="text-surface-400">{{ 'appointments.date' | transloco }}</dt>
+            <dd class="num text-surface-100">{{ a.startsAt | appDate: 'medium' }}</dd>
+            <dt class="text-surface-400">{{ 'appointments.time' | transloco }}</dt>
+            <dd class="num text-surface-100">{{ a.startsAt | appDate: 'time' }}</dd>
+            <dt class="text-surface-400">{{ 'appointments.doctor' | transloco }}</dt>
+            <dd class="text-surface-100">{{ staff.doctor(a.doctorId)?.nameLatin ?? '-' }}</dd>
+            <dt class="text-surface-400">{{ 'appointments.reason' | transloco }}</dt>
+            <dd class="text-surface-100" dir="auto">{{ a.reason || '-' }}</dd>
+          </dl>
+        } @else {
+          <p class="text-caption text-surface-400">{{ 'appointments.noneNext' | transloco }}</p>
+        }
+      </section>
+    }
+  </ng-template>
+
+  <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+    @if (canReadClinical()) {
+      <div class="min-w-0">
+        <section class="rounded-xl border border-surface-700 bg-surface-900 px-5 pb-2 pt-5">
+          <div class="mb-2 flex min-h-[35px] flex-wrap items-center gap-2">
+            <h2 class="me-auto text-ui-lg font-semibold">
+              {{ 'consultation.report' | transloco }}
+            </h2>
+            @if (!editing() && c.prescription) {
+              <p-button
+                [label]="'consultation.printPrescription' | transloco"
+                icon="pi pi-print"
+                size="small"
+                [outlined]="true"
+                severity="secondary"
+                (onClick)="printPrescription()"
+              />
+            }
+            <p-button
+              [label]="'odontogram.title' | transloco"
+              icon="pi pi-th-large"
+              size="small"
+              [outlined]="true"
+              severity="secondary"
+              (onClick)="chartOpen.set(true)"
+            />
+            @if (canEdit() && c.status !== 'waiting' && !editing()) {
+              <p-button
+                [label]="'common.edit' | transloco"
+                icon="pi pi-pencil"
+                size="small"
+                [outlined]="true"
+                (onClick)="edit()"
+              />
+            }
+          </div>
+
+          <div class="divide-y divide-surface-700">
+            <div class="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[130px_minmax(0,1fr)]">
+              <h3 class="text-caption text-surface-400">{{ 'consultation.reason' | transloco }}</h3>
+              <p class="text-ui text-surface-100" dir="auto">{{ c.reason || '-' }}</p>
+            </div>
+
+            <div class="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[130px_minmax(0,1fr)]">
+              <h3 class="text-caption text-surface-400">{{ 'consultation.acts' | transloco }}</h3>
+              @if (editing()) {
+                <div class="flex flex-col items-start gap-2">
+                  @if (acts().length) {
+                    <div
+                      class="grid w-full grid-cols-[88px_1fr_auto] gap-2 text-meta text-surface-400"
+                    >
+                      <span>{{ 'consultation.tooth' | transloco }}</span>
+                      <span>{{ 'consultation.actLabel' | transloco }}</span>
+                    </div>
+                  }
+                  @for (a of acts(); track a.id; let i = $index) {
+                    <div class="grid w-full grid-cols-[88px_1fr_auto] items-center gap-2">
+                      <p-inputnumber
+                        [ngModel]="a.tooth"
+                        (ngModelChange)="patchAct(i, { tooth: $event })"
+                        [min]="11"
+                        [max]="85"
+                        [useGrouping]="false"
+                        inputStyleClass="w-full num"
+                        styleClass="w-full"
+                        [placeholder]="'-'"
+                        [ariaLabel]="'consultation.tooth' | transloco"
+                      />
+                      <input
+                        pInputText
+                        [ngModel]="a.label"
+                        (ngModelChange)="patchAct(i, { label: $event })"
+                        [placeholder]="'consultation.actPlaceholder' | transloco"
+                        class="w-full"
+                        dir="auto"
+                        autocomplete="off"
+                      />
+                      <p-button
+                        icon="pi pi-times"
+                        size="small"
+                        [text]="true"
+                        severity="secondary"
+                        [ariaLabel]="'common.remove' | transloco"
+                        (onClick)="removeAct(i)"
+                      />
+                    </div>
+                  }
+                  @if (acts().length) {
+                    <p class="text-meta text-surface-400">
+                      {{ 'consultation.toothHint' | transloco }}
+                    </p>
+                  }
+                  <p-button
+                    [label]="'consultation.addAct' | transloco"
+                    icon="pi pi-plus"
+                    size="small"
+                    [outlined]="true"
+                    (onClick)="addAct()"
+                  />
+                </div>
+              } @else if (c.acts.length) {
+                <table class="w-full text-ui text-surface-100">
+                  <thead class="text-meta text-surface-400">
+                    <tr>
+                      <th class="w-[64px] pb-1 text-start font-normal">
+                        {{ 'consultation.tooth' | transloco }}
+                      </th>
+                      <th class="pb-1 text-start font-normal">
+                        {{ 'consultation.actLabel' | transloco }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (a of c.acts; track a.id) {
+                      <tr>
+                        <td class="num py-0.5 align-top">{{ a.tooth ?? '-' }}</td>
+                        <td class="py-0.5" dir="auto">{{ a.label }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              } @else {
+                <p class="text-ui text-surface-400">{{ 'consultation.noActs' | transloco }}</p>
+              }
+            </div>
+
+            <div class="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[130px_minmax(0,1fr)]">
+              <h3 class="text-caption text-surface-400">{{ 'consultation.notes' | transloco }}</h3>
+              @if (editing()) {
+                <textarea
+                  pTextarea
+                  [ngModel]="notes()"
+                  (ngModelChange)="notes.set($event)"
+                  rows="1"
+                  [autoResize]="true"
+                  class="grow-3-lines w-full"
+                  dir="auto"
+                  [placeholder]="'consultation.notesPlaceholder' | transloco"
+                ></textarea>
+              } @else if (c.notes) {
+                <p class="whitespace-pre-line text-ui text-surface-100" dir="auto">{{ c.notes }}</p>
+              } @else {
+                <p class="text-ui text-surface-400">{{ 'consultation.noNotes' | transloco }}</p>
+              }
+            </div>
+
+            <div class="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[130px_minmax(0,1fr)]">
+              <h3 class="text-caption text-surface-400">
+                {{ 'consultation.prescription' | transloco }}
+              </h3>
+              @if (editing() && canPrescribe()) {
+                <textarea
+                  pTextarea
+                  [ngModel]="prescription()"
+                  (ngModelChange)="prescription.set($event)"
+                  rows="1"
+                  [autoResize]="true"
+                  class="grow-3-lines w-full"
+                  dir="auto"
+                  [placeholder]="'consultation.prescriptionPlaceholder' | transloco"
+                ></textarea>
+              } @else if (c.prescription) {
+                <p class="whitespace-pre-line text-ui leading-relaxed text-surface-100" dir="auto">
+                  {{ c.prescription }}
+                </p>
+              } @else {
+                <p class="text-ui text-surface-400">
+                  {{ 'patients.noPrescriptions' | transloco }}
+                </p>
+              }
+            </div>
+          </div>
+        </section>
+
+        @if (editing()) {
+          <div
+            class="sticky bottom-0 z-10 mt-4 flex items-center justify-end gap-2 rounded-xl border border-surface-700 bg-surface-900 px-5 py-3"
+          >
+            @if (dirty()) {
+              <span class="me-auto text-caption text-warn">{{
+                'consultation.unsaved' | transloco
+              }}</span>
+            }
+            <p-button
+              [label]="'common.cancel' | transloco"
+              severity="secondary"
+              [outlined]="true"
+              (onClick)="cancelEdit()"
+            />
+            <p-button
+              [label]="'common.save' | transloco"
+              icon="pi pi-check"
+              [disabled]="!dirty()"
+              [loading]="store.saving()"
+              (onClick)="save()"
+            />
+          </div>
+        }
+      </div>
+      <ng-container *ngTemplateOutlet="paymentCard" />
+    } @else {
+      <div class="flex min-w-0 flex-col gap-4">
+        <ng-container *ngTemplateOutlet="paymentCard" />
+      </div>
+      <ng-container *ngTemplateOutlet="nextAppointmentCard" />
+    }
+  </div>
+
+  @if (canReadClinical()) {
+    <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ng-container *ngTemplateOutlet="nextAppointmentCard" />
+
+      @if (dossier(); as d) {
+        <section class="rounded-xl border border-surface-700 bg-surface-900 p-5">
+          <div class="mb-3 flex min-h-[35px] items-center gap-2">
+            <h2 class="text-ui-lg font-semibold">{{ 'consultation.fiche' | transloco }}</h2>
+            <app-specialty-tag [specialty]="d.specialty" />
+            <p-button
+              class="ms-auto"
+              [label]="'consultation.openFiche' | transloco"
+              icon="pi pi-folder-open"
+              size="small"
+              [outlined]="true"
+              severity="secondary"
+              [routerLink]="['/dossiers', d.id]"
+            />
+          </div>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-caption">
+            <dt class="text-surface-400">{{ 'consultation.reason' | transloco }}</dt>
+            <dd class="text-surface-100" dir="auto">{{ d.reason || '-' }}</dd>
+            <dt class="text-surface-400">{{ 'sheet.diagnosis' | transloco }}</dt>
+            <dd class="whitespace-pre-line text-surface-100" dir="auto">
+              {{ d.sheet.diagnosis || ('sheet.empty' | transloco) }}
+            </dd>
+            <dt class="text-surface-400">{{ 'consultation.plan' | transloco }}</dt>
+            <dd class="whitespace-pre-line text-surface-100" dir="auto">
+              {{ d.sheet.plan || ('sheet.empty' | transloco) }}
+            </dd>
+          </dl>
+        </section>
+
+        <section class="rounded-xl border border-surface-700 bg-surface-900 p-5">
+          <h2 class="mb-3 flex min-h-[35px] items-center text-ui-lg font-semibold">
+            {{ 'consultation.previousVisits' | transloco }}
+          </h2>
+          @if (previous().length === 0) {
+            <p class="text-caption text-surface-400">
+              {{ 'dossier.noConsultations' | transloco }}
+            </p>
+          } @else {
+            <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-caption">
+              @for (v of previous(); track v.id) {
+                <dt class="num whitespace-nowrap">
+                  <a [routerLink]="['/consultations', v.id]" class="text-primary hover:underline">{{
+                    v.arrivedAt | appDate: 'short'
+                  }}</a>
+                </dt>
+                <dd class="text-surface-100" dir="auto">
+                  {{ v.reason || (v.acts[0]?.label ?? '-') }}
+                </dd>
+              }
+            </dl>
+          }
+        </section>
+      }
+    </div>
+  }
+
+  <app-payment-dialog [(visible)]="payOpen" [consultation]="c" />
+  <app-fee-dialog [(visible)]="feeOpen" [consultation]="c" />
+  <app-fiche-choice-dialog
+    [(visible)]="ficheOpen"
+    [consultation]="c"
+    [existing]="ficheExisting()"
+    (chosen)="ficheChosen($event)"
+  />
+  @if (canReadClinical()) {
+    <p-dialog
+      [(visible)]="chartOpen"
+      [modal]="true"
+      [draggable]="false"
+      [dismissableMask]="true"
+      position="top"
+      [header]="'odontogram.title' | transloco"
+      [style]="{ width: 'min(96vw, 960px)' }"
+    >
+      <app-tooth-chart [patientId]="c.patientId" />
+    </p-dialog>
+  }
+  @if (patient(); as p) {
+    <app-appointment-dialog [(visible)]="apptOpen" [patient]="p" [doctorIdPreset]="c.doctorId" />
+  }
+} @else {
+  <app-loading-block [rows]="4" height="4rem" />
+}
