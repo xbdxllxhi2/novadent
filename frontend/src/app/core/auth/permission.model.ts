@@ -36,7 +36,7 @@ export const PERMISSION_GROUPS = {
     'appointment.update',
     'appointment.cancel',
   ],
-  settings: ['settings.clinic', 'settings.demo'],
+  settings: ['settings.clinic'],
   staff: [
     'user.create',
     'user.update',
@@ -141,15 +141,5 @@ export interface AuthSession {
   role: Role;
   permissions: Permission[];
   /** Set when the user is also a doctor: used for ownership rules and defaults. */
-  doctorId: string | null;
-}
-
-/** What the sign-in page lists under the mock backend. */
-export interface DemoUser {
-  id: string;
-  displayName: string;
-  username: string;
-  roleId: string;
-  roleName: string;
   doctorId: string | null;
 }

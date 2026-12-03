@@ -6,6 +6,7 @@ import type { Doctor, DoctorProfile, StaffUser, UserInput } from '../../domain/s
 import { MockAuthBackend } from './mock-auth-backend';
 import { MockDb } from './mock-db';
 import { MockStaffBackend } from './mock-staff-backend';
+import { Credential, createCredential } from './passwords';
 import { SEED_IDS } from './seed';
 
 const USER = { username: 'khadija', displayName: 'Khadija Ba', active: true };
@@ -18,8 +19,12 @@ describe('accounts and roles', () => {
     localStorage.clear();
     auth = TestBed.inject(MockAuthBackend);
     staff = TestBed.inject(MockStaffBackend);
-    await firstValueFrom(auth.login(SEED_IDS.users.owner));
+    const owner = await createCredential(SEED_IDS.users.owner, 'motdepasse0');
+    TestBed.inject(MockDb).collection<Credential>('credentials').upsert(owner);
+    await signInAsOwner();
   });
+
+  const signInAsOwner = () => firstValueFrom(auth.login('ahmed', 'motdepasse0'));
 
   const save = (user: UserInput, password: string | null, doctor: DoctorProfile | null = null) =>
     firstValueFrom(staff.saveUser(user, password, doctor));
@@ -42,14 +47,11 @@ describe('accounts and roles', () => {
       }),
     );
 
-  it('signs in with the password only, never by picking the user', async () => {
+  it('signs in with the right password only, and never stores it', async () => {
     const u = await save({ ...USER, roleId: SEED_IDS.roles.reception }, 'motdepasse1');
-    const session = await firstValueFrom(auth.loginWithPassword(' Khadija ', 'motdepasse1'));
+    const session = await firstValueFrom(auth.login(' Khadija ', 'motdepasse1'));
     expect(session.user.id).toBe(u.id);
-    await expect(
-      firstValueFrom(auth.loginWithPassword('khadija', 'autre-chose')),
-    ).rejects.toMatchObject({ code: 'badCredentials' });
-    await expect(firstValueFrom(auth.login(u.id))).rejects.toMatchObject({
+    await expect(firstValueFrom(auth.login('khadija', 'autre-chose'))).rejects.toMatchObject({
       code: 'badCredentials',
     });
     expect(JSON.stringify(localStorage)).not.toContain('motdepasse1');
@@ -74,7 +76,7 @@ describe('accounts and roles', () => {
   it('never lets someone hand out, or take over, more rights than they hold', async () => {
     const role = await limitedRole();
     await save({ ...USER, roleId: role.id }, 'motdepasse1');
-    await firstValueFrom(auth.loginWithPassword('khadija', 'motdepasse1'));
+    await firstValueFrom(auth.login('khadija', 'motdepasse1'));
     const owner = TestBed.inject(MockDb)
       .collection<StaffUser>('staffUsers')
       .require(SEED_IDS.users.owner);
@@ -105,7 +107,7 @@ describe('accounts and roles', () => {
     );
     const other = await save({ ...USER, username: 'other', roleId: role.id }, 'motdepasse1');
     await save({ ...USER, roleId: role.id }, 'motdepasse1');
-    await firstValueFrom(auth.loginWithPassword('khadija', 'motdepasse1'));
+    await firstValueFrom(auth.login('khadija', 'motdepasse1'));
     const forbidden = { code: 'forbidden' };
     await expect(save({ ...other }, 'nouveau-mdp')).rejects.toMatchObject(forbidden);
     await expect(
@@ -117,21 +119,21 @@ describe('accounts and roles', () => {
   });
 
   it('makes a doctor of whoever runs consultations, and keeps the record afterwards', async () => {
-    const profile = { nameArabic: 'د. خديجة با', specialty: 'Orthodontie' };
+    const profile: DoctorProfile = { nameArabic: 'د. خديجة با', specialties: ['perio', 'ortho'] };
     const roleId = SEED_IDS.roles.doctor;
     const u = await save({ ...USER, roleId }, 'motdepasse1', profile);
     expect(doctorOf(u)).toMatchObject({ nameLatin: 'Dr Khadija Ba', ...profile, active: true });
-    const session = await firstValueFrom(auth.loginWithPassword('khadija', 'motdepasse1'));
+    const session = await firstValueFrom(auth.login('khadija', 'motdepasse1'));
     expect(session.doctorId).toBe(u.doctorId);
 
-    await firstValueFrom(auth.login(SEED_IDS.users.owner));
+    await signInAsOwner();
     const moved = await save({ ...u, roleId: SEED_IDS.roles.reception }, null);
     expect(moved.doctorId).toBe(u.doctorId);
     expect(doctorOf(moved)).toMatchObject({ ...profile, active: false });
-    const desk = await firstValueFrom(auth.loginWithPassword('khadija', 'motdepasse1'));
+    const desk = await firstValueFrom(auth.login('khadija', 'motdepasse1'));
     expect(desk.doctorId).toBeNull();
 
-    await firstValueFrom(auth.login(SEED_IDS.users.owner));
+    await signInAsOwner();
     const back = await save({ ...moved, roleId }, null, profile);
     expect(back.doctorId).toBe(u.doctorId);
     expect(doctorOf(back)?.active).toBe(true);

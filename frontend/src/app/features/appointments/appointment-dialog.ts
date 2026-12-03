@@ -27,6 +27,7 @@ import { PatientNamesStore } from '../../domain/patients/patient-names.store';
 import { StaffStore } from '../../domain/staff/staff.store';
 import { PatientName } from '../../shared/ui/patient-name';
 import { PhonePipe } from '../../shared/ui/phone.pipe';
+import { PatientFormDialog } from '../patients/patient-form-dialog';
 import { PatientSearch } from '../patients/patient-search';
 
 /** Book or move an appointment: patient, doctor, day, time, reason. */
@@ -42,6 +43,7 @@ import { PatientSearch } from '../patients/patient-search';
     InputText,
     Select,
     PatientName,
+    PatientFormDialog,
     PatientSearch,
     PhonePipe,
   ],
@@ -62,6 +64,8 @@ export class AppointmentDialog {
   readonly appointment = input<Appointment | null>(null);
   readonly saved = output<Appointment>();
 
+  protected readonly canCreatePatient = computed(() => this.auth.can('patient.create'));
+  protected readonly newPatientOpen = signal(false);
   protected readonly selectedPatient = signal<Patient | null>(null);
   protected readonly doctorId = signal<string | null>(null);
   protected readonly date = signal<Date | null>(null);

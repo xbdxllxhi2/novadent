@@ -73,38 +73,4 @@
       />
     </div>
   </form>
-
-  @if (auth.demoUsers().length) {
-    <div class="rounded-2xl border border-surface-700 bg-surface-900 p-5 sm:p-6">
-      <h2 class="text-ui-lg font-semibold text-surface-100">
-        {{ 'auth.chooseDemoUser' | transloco }}
-      </h2>
-      <p class="mt-1 text-caption text-surface-400">{{ 'auth.demoHint' | transloco }}</p>
-
-      <div class="mt-5 grid gap-3 sm:grid-cols-2">
-        @for (user of auth.demoUsers(); track user.id) {
-          <button
-            type="button"
-            class="flex items-center gap-3 rounded-xl border border-surface-700 bg-surface-950 px-4 py-3 text-start transition-colors hover:border-primary hover:bg-surface-800 disabled:opacity-60"
-            (click)="signIn(user)"
-            [disabled]="auth.loading()"
-          >
-            <span
-              class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-ui font-semibold text-primary"
-              >{{ initials(user) }}</span
-            >
-            <span class="min-w-0">
-              <span class="block truncate text-ui font-medium text-surface-100">{{
-                user.displayName
-              }}</span>
-              <span class="block truncate text-caption text-surface-400">{{
-                roleLabel(user)
-              }}</span>
-            </span>
-            <i class="pi pi-arrow-right ms-auto text-surface-400"></i>
-          </button>
-        }
-      </div>
-    </div>
-  }
 </div>

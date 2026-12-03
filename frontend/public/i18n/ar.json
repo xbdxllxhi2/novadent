@@ -54,8 +54,6 @@
   },
   "auth": {
     "tagline": "إدارة عيادة الأسنان",
-    "chooseDemoUser": "اختر مستخدمًا تجريبيًا",
-    "demoHint": "حسابات تجريبية بدون كلمة مرور.",
     "signOut": "تسجيل الخروج",
     "forbiddenTitle": "الوصول مرفوض",
     "forbiddenBody": "دورك لا يسمح بالوصول إلى هذه الصفحة. تواصل مع مسؤول العيادة إذا كنت تعتقد أن هذا خطأ.",
@@ -119,7 +117,6 @@
     "lastNameArabic": "اللقب (عربي)",
     "contact": "الاتصال",
     "phone": "الهاتف",
-    "phoneHint": "8 أرقام، تتم إضافة الرمز +222 تلقائيًا",
     "phone2": "هاتف ثانٍ",
     "address": "الحي أو العنوان",
     "profession": "المهنة",
@@ -359,18 +356,12 @@
   "settings": {
     "title": "الإعدادات",
     "general": "العيادة",
-    "demo": "البيانات التجريبية",
     "clinicName": "اسم العيادة",
     "clinicAddress": "العنوان",
     "clinicPhone": "الهاتف",
     "consultationFee": "رسوم الاستشارة",
     "consultationFeeHint": "تُقترح تلقائيًا في الاستقبال عند تسجيل زيارة.",
-    "language": "اللغة",
-    "demoInfo": "يعمل التطبيق على بيانات تجريبية مخزنة في هذا المتصفح.",
-    "seededAt": "أُنشئت في {{date}}",
-    "resetDemo": "إعادة تهيئة البيانات",
-    "resetDemoConfirm": "ستُفقد كل التعديلات وتُعاد تهيئة البيانات التجريبية.\nمتابعة؟",
-    "gallery": "معرض المكونات"
+    "language": "اللغة"
   },
   "staff": {
     "users": "المستخدمون",
@@ -439,7 +430,6 @@
     "appointment_update": "تعديل موعد أو تغييره",
     "appointment_cancel": "إلغاء موعد",
     "settings_clinic": "تعديل بيانات العيادة",
-    "settings_demo": "إعادة تعيين بيانات العرض",
     "user_create": "إنشاء مستخدم",
     "user_update": "تعديل مستخدم أو تعطيله",
     "user_password": "تغيير كلمة مرور مستخدم",
@@ -482,7 +472,6 @@
     "appointmentCreated": "تم حجز الموعد.",
     "appointmentUpdated": "تم تعديل الموعد.",
     "appointmentCancelled": "تم إلغاء الموعد.",
-    "demoReset": "تمت إعادة تهيئة البيانات التجريبية.",
     "chartEntrySaved": "تم تحديث مخطط الأسنان.",
     "chartEntryVoided": "تم إلغاء الإدخال.",
     "attachmentAdded": "تمت إضافة {{name}} إلى الملف.",

@@ -77,15 +77,6 @@ export class MockDb {
     return next;
   }
 
-  /** Clears every collection and reseeds. */
-  reset(): void {
-    for (const name of COLLECTION_NAMES) localStorage.removeItem(PREFIX + name);
-    localStorage.removeItem(META_KEY);
-    localStorage.removeItem(COUNTERS_KEY);
-    this.cache.clear();
-    this.seed();
-  }
-
   /** @internal */
   readAll(name: CollectionName): Identified[] {
     let items = this.cache.get(name);
@@ -113,7 +104,7 @@ export class MockDb {
   }
 
   private seed(): void {
-    const data = buildSeedData(new Date());
+    const data = buildSeedData();
     for (const name of COLLECTION_NAMES) this.writeAll(name, data.collections[name]);
     writeJson(COUNTERS_KEY, data.counters);
     writeJson(META_KEY, {

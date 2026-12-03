@@ -27,7 +27,13 @@
         <td class="text-caption text-surface-300" dir="ltr">{{ u.username }}</td>
         <td class="text-caption text-surface-300">{{ roleName(u) }}</td>
         <td class="text-caption text-surface-300">
-          {{ specialty(u) }}
+          <span class="flex flex-wrap gap-1">
+            @for (s of specialties(u); track s) {
+              <app-specialty-tag [specialty]="s" />
+            } @empty {
+              -
+            }
+          </span>
         </td>
         <td>
           <app-status-tag [tone]="u.active ? 'success' : 'neutral'">{{

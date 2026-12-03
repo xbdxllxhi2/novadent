@@ -1,3 +1,5 @@
+import type { Specialty } from '../dossiers/dossier.model';
+
 export interface ClinicSettings {
   id: 'clinic';
   name: string;
@@ -16,8 +18,8 @@ export interface Doctor {
   id: string;
   nameLatin: string;
   nameArabic: string;
-  /** Free text shown on printed documents (`Omnipratique`, `Orthodontie`). */
-  specialty?: string;
+  /** The same list as the fiches. Not printed on the ordonnance. */
+  specialties: Specialty[];
   active: boolean;
 }
 
@@ -36,7 +38,7 @@ export type UserInput = Omit<StaffUser, 'id' | 'doctorId'> & { id?: string };
 /** The part of an account only doctors have. */
 export interface DoctorProfile {
   nameArabic: string;
-  specialty: string;
+  specialties: Specialty[];
 }
 
 /** How a user is named on visits and printed documents: `Dr` unless a title is already there. */

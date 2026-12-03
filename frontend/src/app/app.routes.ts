@@ -118,12 +118,6 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/settings/roles-settings').then((m) => m.RolesSettings),
           },
-          {
-            path: 'demo',
-            canActivate: [permissionGuard('settings.demo')],
-            loadComponent: () =>
-              import('./features/settings/demo-data-settings').then((m) => m.DemoDataSettings),
-          },
         ],
       },
     ],

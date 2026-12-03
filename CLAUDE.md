@@ -21,14 +21,15 @@ Arabic script. Roles are named bundles of permissions; code checks permissions, 
 - Two amounts on a visit, two owners: `consultationFee` belongs to the desk (pre-filled from
   `ClinicSettings.consultationFee`, collectable on arrival) and `treatmentAmount` belongs to the
   doctor in charge, who alone can set or change it. The desk collects against the total.
-- **Settings are admin-only**: each `/settings` page has its own permission (`settings.clinic`, `settings.demo`,
+- **Settings are admin-only**: each `/settings` page has its own permission (`settings.clinic`,
   `user.*`, `role.*`; see `features/settings/settings-links.ts`); there is no read-only view. The text is large by design, with no size setting.
 - **Accounts**: an admin creates them (Users) with a role and a first password. There is no separate list of
   doctors: a role with `consultation.write` makes the user a doctor, whose `Doctor` record (what visits point to)
   the backend creates, renames and switches off with the account, never deletes. Only the Owner role (locked) may
   hold it without practising, and then acts on anyone's visits (`actsFor`). Rules enforced by the mock backend: unique usernames, 8+ characters, nobody grants or edits more
   rights than they hold, nobody changes their own role or switches themselves off. The mock keeps PBKDF2
-  hashes in `credentials` (`backends/mock/passwords.ts`); demo users without a password sign in by card.
+  hashes in `credentials` (`backends/mock/passwords.ts`); there is no sign-in
+  without a password.
   In production Keycloak owns passwords.
 - **Historique** (`/history`): every visit, filtered by patient, period, doctor and payment (filters live in the
   URL). It is where the desk collects what is still owed from past days.
@@ -68,12 +69,10 @@ Arabic script. Roles are named bundles of permissions; code checks permissions, 
 `public/config.js` is rewritten at container start from `BACKEND_MODE`, `API_BASE_URL`,
 `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`. `environment.ts` reads `window.__APP_CONFIG__.backend`
 and selects the mock adapters when it is `mock`; the dev server uses
-`environment.development.ts` instead. The seed is small on purpose: two doctors (Dr Ahmed, the
-Owner; Dr Fatimetou, orthodontics), one reception user (Mariem), four demo patients (Ali Mohamed,
-Mohamed Hamed, Souleymane Kane, Aminetou Mint Sidi) with four fiches, a few past visits, today's
-queue (one waiting without a fiche yet, one in progress, one finished with the treatment still to
-collect) and a handful of appointments (one later today). Seeding runs with `new Date()` so
-"today" is always populated; the mock resets whenever `SEED_VERSION` changes.
+`environment.development.ts` instead. There is no demo content:
+the seed is the three accounts (`ahmed` Owner and doctor, `fatimetou` doctor, `mariem` reception), their
+roles and the consultation fee. Only password hashes are in `seed.ts`; never commit a password.
+Changing `SEED_VERSION` erases everything entered in each browser, patients included.
 
 ## Frontend stack
 
@@ -89,6 +88,8 @@ collect) and a handful of appointments (one later today). Seeding runs with `new
 
 ## Conventions (frontend)
 
+- **Read `.claude/skills/novadent-theme/SKILL.md` before any UI work**: tokens, layout, how data is shown, asked for
+  and changed. New UI preferences from the user go there.
 - File names without `.component`: `patients-page.ts` + `patients-page.html`, class `PatientsPage`.
   Other suffixes carry meaning: `*.store.ts`, `*.service.ts`, `*.pipe.ts`, `*.model.ts`, `*.guard.ts`,
   `*-backend.ts`, `*.spec.ts`. `templateUrl` is always a separate file.
@@ -159,10 +160,11 @@ collect) and a handful of appointments (one later today). Seeding runs with `new
 - `npm test` covers the pure logic (consultation math, text normalization, formats, mock-db,
   i18n parity).
 - Screens are checked in a real browser: start `npm start`, then drive http://localhost:4200 with a
-  Playwright script (sign in by clicking a demo-user card on `/sign-in`: Mariem = Accueil, Ahmed =
-  Owner + doctor, Fatimetou = doctor), read console errors and look at the screenshots. No
+  Playwright script (sign in with a username and password; ask the user for them, or write a
+  known credential into `novadent.mock.credentials` of the headless profile), read console errors and look at the screenshots. No
   Playwright browsers are downloaded on this machine: launch with `channel: 'msedge'`. Each
-  headless run starts from a fresh profile, so the seed is pristine every time. PrimeNG button
+  headless run starts from a fresh profile, so it starts with
+  no patient: the script creates what it needs. PrimeNG button
   names do not match `exact: true` role queries; use the loose form.
 - Run `npm test` from `D:\...` with an uppercase drive letter: from `d:\...` every file fails with
   "Vitest failed to find the runner".

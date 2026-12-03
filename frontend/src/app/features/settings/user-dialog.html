@@ -55,13 +55,15 @@
         </label>
         <label class="flex flex-col gap-1 text-caption text-surface-300">
           {{ 'staff.specialty' | transloco }}
-          <input
-            pInputText
-            [ngModel]="profile().specialty"
-            (ngModelChange)="patchProfile({ specialty: $event })"
-            class="w-full"
-            dir="auto"
-            autocomplete="off"
+          <p-multiselect
+            [ngModel]="profile().specialties"
+            (ngModelChange)="patchProfile({ specialties: $event })"
+            [options]="specialtyOptions()"
+            optionLabel="label"
+            optionValue="id"
+            [showHeader]="false"
+            appendTo="body"
+            styleClass="w-full text-base"
           />
         </label>
         @if (draft().displayName.trim()) {

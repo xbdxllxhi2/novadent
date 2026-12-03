@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthBackend } from '../../core/auth/auth-backend';
 import { BackendError } from '../../core/backend-error';
-import type { AuthSession, DemoUser, Permission, Role } from '../../core/auth/permission.model';
+import type { AuthSession, Permission, Role } from '../../core/auth/permission.model';
 import type { Doctor, StaffUser } from '../../domain/staff/staff.model';
 import { MockDb } from './mock-db';
 import { respond, respondAsync } from './latency';
@@ -11,7 +11,7 @@ import { Credential, matches } from './passwords';
 const SESSION_KEY = 'novadent.session';
 
 /**
- * Sign-in by password, or by picking a demo user without one. Also the authority the other
+ * Sign-in by username and password. Also the authority the other
  * mock backends consult (`current()`, `require()`), so permission and ownership rules are enforced
  * on the "server" side of the seam exactly as the real API will.
  */
@@ -19,39 +19,7 @@ const SESSION_KEY = 'novadent.session';
 export class MockAuthBackend extends AuthBackend {
   private readonly db = inject(MockDb);
 
-  listDemoUsers(): Observable<DemoUser[]> {
-    return respond(() => {
-      const roles = new Map(
-        this.db
-          .collection<Role>('roles')
-          .all()
-          .map((r) => [r.id, r]),
-      );
-      return this.db
-        .collection<StaffUser>('staffUsers')
-        .where((u) => u.active && !this.credential(u.id))
-        .map((u) => ({
-          id: u.id,
-          displayName: u.displayName,
-          username: u.username,
-          roleId: u.roleId,
-          roleName: roles.get(u.roleId)?.name ?? '',
-          doctorId: u.doctorId,
-        }));
-    });
-  }
-
-  login(userId: string): Observable<AuthSession> {
-    return respond(() => {
-      const session = this.buildSession(userId);
-      if (!session) throw new BackendError('notFound', { id: userId });
-      if (this.credential(userId)) throw new BackendError('badCredentials');
-      localStorage.setItem(SESSION_KEY, userId);
-      return session;
-    });
-  }
-
-  loginWithPassword(username: string, password: string): Observable<AuthSession> {
+  login(username: string, password: string): Observable<AuthSession> {
     return respondAsync(async () => {
       const name = username.trim().toLowerCase();
       const user = this.db.collection<StaffUser>('staffUsers').where((u) => u.username === name)[0];

@@ -37,11 +37,6 @@ export class MockFileStore {
     await this.run(db.transaction(STORE, 'readwrite').objectStore(STORE).delete(id));
   }
 
-  async clear(): Promise<void> {
-    const db = await this.open();
-    await this.run(db.transaction(STORE, 'readwrite').objectStore(STORE).clear());
-  }
-
   private open(): Promise<IDBDatabase> {
     if (!this.dbPromise) {
       this.dbPromise = new Promise((resolve, reject) => {

@@ -4,7 +4,7 @@ import { Observable, firstValueFrom } from 'rxjs';
 import { UnsavedChanges } from '../confirm/unsaved-changes.service';
 import { NotifyService } from '../notify/notify.service';
 import { AuthBackend } from './auth-backend';
-import { AuthSession, DemoUser, Permission, actsFor } from './permission.model';
+import { AuthSession, Permission, actsFor } from './permission.model';
 
 /**
  * The signed-in session and its resolved permission set. `restore()` runs from
@@ -19,7 +19,6 @@ export class AuthStore {
 
   readonly session = signal<AuthSession | null>(null);
   readonly loading = signal(false);
-  readonly demoUsers = signal<DemoUser[]>([]);
 
   readonly loggedIn = computed(() => this.session() !== null);
   readonly user = computed(() => this.session()?.user ?? null);
@@ -64,19 +63,8 @@ export class AuthStore {
     }
   }
 
-  loadDemoUsers(): void {
-    this.backend.listDemoUsers().subscribe({
-      next: (users) => this.demoUsers.set(users),
-      error: (err) => this.notify.failure(err),
-    });
-  }
-
-  login(userId: string, returnUrl = '/'): void {
-    this.enter(this.backend.login(userId), returnUrl);
-  }
-
-  loginWithPassword(username: string, password: string, returnUrl = '/'): void {
-    this.enter(this.backend.loginWithPassword(username, password), returnUrl);
+  login(username: string, password: string, returnUrl = '/'): void {
+    this.enter(this.backend.login(username, password), returnUrl);
   }
 
   private enter(attempt: Observable<AuthSession>, returnUrl: string): void {

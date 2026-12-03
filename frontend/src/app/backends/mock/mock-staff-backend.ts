@@ -10,7 +10,8 @@ import {
   runsConsultations,
   withRequired,
 } from '../../core/auth/permission.model';
-import { DemoDataInfo, StaffBackend } from '../../domain/staff/staff-backend';
+import { SPECIALTIES } from '../../domain/dossiers/dossier.model';
+import { StaffBackend } from '../../domain/staff/staff-backend';
 import {
   ClinicSettings,
   Doctor,
@@ -25,14 +26,12 @@ import { newId } from './ids';
 import { respond, respondAsync } from './latency';
 import { MockAuthBackend } from './mock-auth-backend';
 import { MockDb } from './mock-db';
-import { MockFileStore } from './mock-files';
 import { Credential, createCredential } from './passwords';
 
 @Injectable({ providedIn: 'root' })
 export class MockStaffBackend extends StaffBackend {
   private readonly db = inject(MockDb);
   private readonly auth = inject(MockAuthBackend);
-  private readonly files = inject(MockFileStore);
 
   getSettings(): Observable<ClinicSettings> {
     return respond(() => this.settings());
@@ -136,18 +135,6 @@ export class MockStaffBackend extends StaffBackend {
     });
   }
 
-  demoDataInfo(): Observable<DemoDataInfo | null> {
-    return respond(() => this.db.meta());
-  }
-
-  resetDemoData(): Observable<void> {
-    return respondAsync(async () => {
-      this.auth.require('settings.demo');
-      await this.files.clear();
-      this.db.reset();
-    });
-  }
-
   private users() {
     return this.db.collection<StaffUser>('staffUsers');
   }
@@ -168,7 +155,7 @@ export class MockStaffBackend extends StaffBackend {
       id: current?.id ?? newId(),
       nameLatin: doctorName(user.displayName),
       nameArabic: (profile?.nameArabic ?? current?.nameArabic ?? '').trim(),
-      specialty: (profile?.specialty ?? current?.specialty ?? '').trim() || undefined,
+      specialties: SPECIALTIES.filter((s) => (profile ?? current)?.specialties.includes(s)),
       active: user.active,
     }).id;
   }

@@ -2,11 +2,6 @@ import { Observable } from 'rxjs';
 import type { Role } from '../../core/auth/permission.model';
 import type { ClinicSettings, Doctor, DoctorProfile, StaffUser, UserInput } from './staff.model';
 
-export interface DemoDataInfo {
-  seedVersion: number;
-  seededAt: string;
-}
-
 export abstract class StaffBackend {
   abstract getSettings(): Observable<ClinicSettings>;
   abstract saveSettings(settings: ClinicSettings): Observable<ClinicSettings>;
@@ -30,9 +25,4 @@ export abstract class StaffBackend {
     password: string | null,
     doctor: DoctorProfile | null,
   ): Observable<StaffUser>;
-
-  /** Mock only: returns seed metadata, or null under the remote backend. */
-  abstract demoDataInfo(): Observable<DemoDataInfo | null>;
-  /** Mock only: clears and reseeds every collection. */
-  abstract resetDemoData(): Observable<void>;
 }

@@ -6,7 +6,7 @@
   [dismissableMask]="true"
   position="top"
   [header]="(isEdit() ? 'appointments.editAppointment' : 'appointments.newAppointment') | transloco"
-  [style]="{ width: 'min(96vw, 600px)' }"
+  [style]="{ width: 'min(96vw, 680px)' }"
 >
   <div class="flex flex-col gap-4">
     <section>
@@ -40,7 +40,21 @@
           }
         </div>
       } @else {
-        <app-patient-search [autofocus]="true" (picked)="choosePatient($event)" />
+        <div class="flex flex-wrap items-center gap-2">
+          <app-patient-search
+            class="flex-1 basis-[320px]"
+            [autofocus]="true"
+            (picked)="choosePatient($event)"
+          />
+          @if (canCreatePatient()) {
+            <p-button
+              [label]="'visit.newPatient' | transloco"
+              icon="pi pi-plus"
+              [outlined]="true"
+              (onClick)="newPatientOpen.set(true)"
+            />
+          }
+        </div>
         @if (submitted() && !selectedPatient()) {
           <p class="mt-1 text-caption text-danger">{{ 'common.required' | transloco }}</p>
         }
@@ -117,3 +131,9 @@
     />
   </ng-template>
 </p-dialog>
+
+<app-patient-form-dialog
+  [(visible)]="newPatientOpen"
+  [patient]="null"
+  (saved)="choosePatient($event)"
+/>

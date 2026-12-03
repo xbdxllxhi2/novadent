@@ -54,8 +54,6 @@
   },
   "auth": {
     "tagline": "Gestion de cabinet dentaire",
-    "chooseDemoUser": "Choisir un utilisateur de démonstration",
-    "demoHint": "Comptes de démonstration, sans mot de passe.",
     "signOut": "Se déconnecter",
     "forbiddenTitle": "Accès refusé",
     "forbiddenBody": "Votre rôle ne permet pas d'accéder à cette page. Contactez le responsable du cabinet si vous pensez qu'il s'agit d'une erreur.",
@@ -119,7 +117,6 @@
     "lastNameArabic": "Nom (arabe)",
     "contact": "Contact",
     "phone": "Téléphone",
-    "phoneHint": "8 chiffres, l'indicatif +222 est ajouté automatiquement",
     "phone2": "Second téléphone",
     "address": "Quartier ou adresse",
     "profession": "Profession",
@@ -359,18 +356,12 @@
   "settings": {
     "title": "Paramètres",
     "general": "Cabinet",
-    "demo": "Données de démonstration",
     "clinicName": "Nom du cabinet",
     "clinicAddress": "Adresse",
     "clinicPhone": "Téléphone",
     "consultationFee": "Tarif de la consultation",
     "consultationFeeHint": "Proposé par défaut à l'accueil lors de l'enregistrement d'une visite.",
-    "language": "Langue",
-    "demoInfo": "L'application fonctionne sur des données de démonstration stockées dans ce navigateur.",
-    "seededAt": "Générées le {{date}}",
-    "resetDemo": "Réinitialiser les données",
-    "resetDemoConfirm": "Toutes les modifications seront perdues et les données de démonstration régénérées.\nContinuer ?",
-    "gallery": "Galerie de composants"
+    "language": "Langue"
   },
   "staff": {
     "users": "Utilisateurs",
@@ -439,7 +430,6 @@
     "appointment_update": "Modifier ou déplacer un rendez-vous",
     "appointment_cancel": "Annuler un rendez-vous",
     "settings_clinic": "Modifier les informations du cabinet",
-    "settings_demo": "Réinitialiser les données de démonstration",
     "user_create": "Créer un utilisateur",
     "user_update": "Modifier ou désactiver un utilisateur",
     "user_password": "Changer le mot de passe d'un utilisateur",
@@ -482,7 +472,6 @@
     "appointmentCreated": "Rendez-vous enregistré.",
     "appointmentUpdated": "Rendez-vous modifié.",
     "appointmentCancelled": "Rendez-vous annulé.",
-    "demoReset": "Données de démonstration réinitialisées.",
     "chartEntrySaved": "Schéma dentaire mis à jour.",
     "chartEntryVoided": "Entrée annulée.",
     "attachmentAdded": "{{name}} ajouté au dossier.",

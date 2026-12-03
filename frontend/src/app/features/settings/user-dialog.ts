@@ -13,11 +13,13 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
+import { MultiSelect } from 'primeng/multiselect';
 import { Select } from 'primeng/select';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { AuthStore } from '../../core/auth/auth.store';
 import { ConfirmSave } from '../../core/confirm/confirm-save.service';
 import { runsConsultations } from '../../core/auth/permission.model';
+import { SPECIALTIES } from '../../domain/dossiers/dossier.model';
 import {
   DoctorProfile,
   MIN_PASSWORD_LENGTH,
@@ -39,7 +41,16 @@ const PASSWORD_ALPHABET = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ2345678
  */
 @Component({
   selector: 'app-user-dialog',
-  imports: [FormsModule, TranslocoModule, Button, Dialog, InputText, Select, ToggleSwitch],
+  imports: [
+    FormsModule,
+    TranslocoModule,
+    Button,
+    Dialog,
+    InputText,
+    MultiSelect,
+    Select,
+    ToggleSwitch,
+  ],
   templateUrl: './user-dialog.html',
 })
 export class UserDialog {
@@ -67,6 +78,11 @@ export class UserDialog {
       .roles()
       .filter((r) => this.auth.canAll(...r.permissions))
       .map((r) => ({ id: r.id, label: roleLabel(r, (k) => this.transloco.translate(k)) })),
+  );
+  protected readonly specialtyOptions = computed(() =>
+    this.visible()
+      ? SPECIALTIES.map((id) => ({ id, label: this.transloco.translate('specialty.' + id) }))
+      : [],
   );
   protected readonly profile = signal<DoctorProfile>(emptyProfile());
   private readonly role = computed(() => this.staff.roleById().get(this.draft().roleId));
@@ -101,7 +117,7 @@ export class UserDialog {
         const doctor = this.staff.doctor(this.user().doctorId);
         this.profile.set({
           nameArabic: doctor?.nameArabic ?? '',
-          specialty: doctor?.specialty ?? '',
+          specialties: doctor?.specialties ?? [],
         });
         this.ownerPractises.set(!!doctor?.active);
         this.password.set('');
@@ -150,5 +166,5 @@ export function emptyUser(): UserDraft {
 }
 
 function emptyProfile(): DoctorProfile {
-  return { nameArabic: '', specialty: '' };
+  return { nameArabic: '', specialties: [] };
 }

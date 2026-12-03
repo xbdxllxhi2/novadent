@@ -54,8 +54,6 @@
   },
   "auth": {
     "tagline": "Dental clinic management",
-    "chooseDemoUser": "Choose a demo user",
-    "demoHint": "Demo accounts, without a password.",
     "signOut": "Sign out",
     "forbiddenTitle": "Access denied",
     "forbiddenBody": "Your role does not allow access to this page. Contact the clinic owner if you think this is a mistake.",
@@ -119,7 +117,6 @@
     "lastNameArabic": "Last name (Arabic)",
     "contact": "Contact",
     "phone": "Phone",
-    "phoneHint": "8 digits, the +222 prefix is added automatically",
     "phone2": "Second phone",
     "address": "District or address",
     "profession": "Occupation",
@@ -359,18 +356,12 @@
   "settings": {
     "title": "Settings",
     "general": "Clinic",
-    "demo": "Demo data",
     "clinicName": "Clinic name",
     "clinicAddress": "Address",
     "clinicPhone": "Phone",
     "consultationFee": "Consultation fee",
     "consultationFeeHint": "Pre-filled at the front desk when a visit is registered.",
-    "language": "Language",
-    "demoInfo": "The application runs on demo data stored in this browser.",
-    "seededAt": "Generated on {{date}}",
-    "resetDemo": "Reset demo data",
-    "resetDemoConfirm": "All changes will be lost and the demo data regenerated.\nContinue?",
-    "gallery": "Component gallery"
+    "language": "Language"
   },
   "staff": {
     "users": "Users",
@@ -439,7 +430,6 @@
     "appointment_update": "Edit or move an appointment",
     "appointment_cancel": "Cancel an appointment",
     "settings_clinic": "Edit the clinic details",
-    "settings_demo": "Reset the demo data",
     "user_create": "Create a user",
     "user_update": "Edit or deactivate a user",
     "user_password": "Change a user's password",
@@ -482,7 +472,6 @@
     "appointmentCreated": "Appointment booked.",
     "appointmentUpdated": "Appointment updated.",
     "appointmentCancelled": "Appointment cancelled.",
-    "demoReset": "Demo data reset.",
     "chartEntrySaved": "Dental chart updated.",
     "chartEntryVoided": "Entry voided.",
     "attachmentAdded": "{{name}} added to the file.",

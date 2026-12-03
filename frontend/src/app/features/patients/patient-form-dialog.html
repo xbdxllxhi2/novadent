@@ -93,15 +93,13 @@
           </p-inputgroup>
           @if (form.controls.phone.touched && form.controls.phone.invalid) {
             <span class="text-danger">{{ 'patientForm.phoneInvalid' | transloco }}</span>
-          } @else {
-            <span class="text-meta text-surface-400">{{
-              'patientForm.phoneHint' | transloco
-            }}</span>
           }
         </label>
         <label class="flex flex-col gap-1 text-caption text-surface-300">
-          {{ 'patientForm.phone2' | transloco }}
-          <span class="text-surface-400">({{ 'common.optional' | transloco }})</span>
+          <span
+            >{{ 'patientForm.phone2' | transloco }}
+            <span class="text-surface-400">({{ 'common.optional' | transloco }})</span></span
+          >
           <p-inputgroup dir="ltr">
             <p-inputgroup-addon>+222</p-inputgroup-addon>
             <input

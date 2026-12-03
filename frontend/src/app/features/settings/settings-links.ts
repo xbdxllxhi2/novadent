@@ -21,7 +21,6 @@ export const SETTINGS_LINKS: SettingsLink[] = [
     icon: 'pi-shield',
     anyOf: ROLE_PERMISSIONS,
   },
-  { path: 'demo', labelKey: 'settings.demo', icon: 'pi-database', anyOf: ['settings.demo'] },
 ];
 
 /** Any of these opens the settings. */
