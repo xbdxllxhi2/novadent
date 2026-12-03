@@ -124,22 +124,25 @@ export interface Role {
   permissions: Permission[];
 }
 
-/** Whoever holds such a role is a doctor, except the Owner (locked role), who may not practise. */
+/** Whoever holds such a role is a doctor. The Owner holds every permission, so is one too. */
 export function runsConsultations(role: Role): boolean {
   return role.permissions.includes('consultation.write');
 }
 
-/**
- * A doctor acts on their own visits only. Only an Owner who does not practise acts on anyone's.
- */
+/** An active account whose role runs consultations: nothing else marks a doctor. */
+export function isDoctor(user: StaffUser, role: Role | undefined): boolean {
+  return user.active && !!role && runsConsultations(role);
+}
+
+/** A doctor works on their own visits only. Entries recorded by non-doctors carry no doctor. */
 export function actsFor(session: AuthSession, doctorId: string | null): boolean {
-  return session.doctorId ? session.doctorId === doctorId : session.role.locked || !doctorId;
+  return session.doctorId === doctorId;
 }
 
 export interface AuthSession {
   user: StaffUser;
   role: Role;
   permissions: Permission[];
-  /** Set when the user is also a doctor: used for ownership rules and defaults. */
+  /** Their own user id while they are a doctor: used for ownership rules and defaults. */
   doctorId: string | null;
 }

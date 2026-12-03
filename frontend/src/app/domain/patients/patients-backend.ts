@@ -6,6 +6,6 @@ export abstract class PatientsBackend {
   abstract get(id: string): Observable<Patient>;
   abstract getMany(ids: string[]): Observable<Patient[]>;
   abstract create(input: PatientInput): Observable<Patient>;
-  abstract update(id: string, patch: Partial<PatientInput>): Observable<Patient>;
+  abstract update(id: string, input: PatientInput): Observable<Patient>;
   abstract setArchived(id: string, archived: boolean): Observable<Patient>;
 }

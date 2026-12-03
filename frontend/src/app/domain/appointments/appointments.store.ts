@@ -63,8 +63,8 @@ export class AppointmentsStore {
     });
   }
 
-  update(id: string, patch: Partial<AppointmentInput>, done?: () => void): void {
-    this.mutate(this.backend.update(id, patch), 'notify.appointmentUpdated', (a) => {
+  update(id: string, input: AppointmentInput, done?: () => void): void {
+    this.mutate(this.backend.update(id, input), 'notify.appointmentUpdated', (a) => {
       // Moved out of what is being looked at: drop it from those lists.
       if (!inside(a, this.day())) this.forDay.update((list) => list.filter((x) => x.id !== id));
       if (!inside(a, this.range())) this.forRange.update((list) => list.filter((x) => x.id !== id));

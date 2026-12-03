@@ -6,7 +6,7 @@ French by default, Arabic (right-to-left) and English, amounts in MRU.
 ## Layout
 
 - `frontend/` : Angular 21 web app (also the future Windows desktop app through Tauri).
-- `backend/` : Spring Boot API (later).
+- `backend/` : FastAPI API on SQLite, see [its README](backend/README.md).
 - `desktop/` : Tauri shell wrapping the frontend build (later).
 
 ## Running the frontend against mock data

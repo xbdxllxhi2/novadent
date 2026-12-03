@@ -33,20 +33,14 @@
         styleClass="w-full"
       />
     </label>
-    @if (choosesToPractise()) {
-      <label class="flex items-center gap-2 text-caption text-surface-300">
-        <p-toggleswitch [ngModel]="ownerPractises()" (ngModelChange)="ownerPractises.set($event)" />
-        {{ 'staff.practises' | transloco }}
-      </label>
-    }
     @if (isDoctor()) {
       <div class="mt-1 flex flex-col gap-3 border-t border-surface-700 pt-4">
         <label class="flex flex-col gap-1 text-caption text-surface-300">
           {{ 'staff.nameArabic' | transloco }}
           <input
             pInputText
-            [ngModel]="profile().nameArabic"
-            (ngModelChange)="patchProfile({ nameArabic: $event })"
+            [ngModel]="draft().nameArabic"
+            (ngModelChange)="patch({ nameArabic: $event })"
             class="w-full"
             dir="rtl"
             lang="ar"
@@ -56,8 +50,8 @@
         <label class="flex flex-col gap-1 text-caption text-surface-300">
           {{ 'staff.specialty' | transloco }}
           <p-multiselect
-            [ngModel]="profile().specialties"
-            (ngModelChange)="patchProfile({ specialties: $event })"
+            [ngModel]="draft().specialties"
+            (ngModelChange)="patch({ specialties: $event })"
             [options]="specialtyOptions()"
             optionLabel="label"
             optionValue="id"

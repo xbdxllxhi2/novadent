@@ -1,27 +1,34 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import type { Patient } from '../../domain/patients/patient.model';
+import type {
+  Patient,
+  PatientFilter,
+  PatientInput,
+  PatientSearchOptions,
+} from '../../domain/patients/patient.model';
 import { PatientsBackend } from '../../domain/patients/patients-backend';
-import { notImplemented } from './not-implemented';
+import { Api } from './api';
 
 @Injectable({ providedIn: 'root' })
 export class RemotePatientsBackend extends PatientsBackend {
-  search(): Observable<Patient[]> {
-    return notImplemented('PatientsBackend.search');
+  private readonly api = inject(Api);
+
+  search(filter: PatientFilter, options: PatientSearchOptions = {}): Observable<Patient[]> {
+    return this.api.get('/patients', { ...filter, ...options });
   }
-  get(): Observable<Patient> {
-    return notImplemented('PatientsBackend.get');
+  get(id: string): Observable<Patient> {
+    return this.api.get(`/patients/${id}`);
   }
-  getMany(): Observable<Patient[]> {
-    return notImplemented('PatientsBackend.getMany');
+  getMany(ids: string[]): Observable<Patient[]> {
+    return this.api.post('/patients/lookup', { ids });
   }
-  create(): Observable<Patient> {
-    return notImplemented('PatientsBackend.create');
+  create(input: PatientInput): Observable<Patient> {
+    return this.api.post('/patients', input);
   }
-  update(): Observable<Patient> {
-    return notImplemented('PatientsBackend.update');
+  update(id: string, input: PatientInput): Observable<Patient> {
+    return this.api.put(`/patients/${id}`, input);
   }
-  setArchived(): Observable<Patient> {
-    return notImplemented('PatientsBackend.setArchived');
+  setArchived(id: string, archived: boolean): Observable<Patient> {
+    return this.api.put(`/patients/${id}/archived`, { archived });
   }
 }

@@ -2,8 +2,8 @@ import { Observable } from 'rxjs';
 import type { AuthSession } from './permission.model';
 
 /**
- * Authentication seam. The mock checks a username and password; the remote adapter will
- * complete the Keycloak flow and resolve the session from the token plus the staff directory.
+ * Authentication seam. The API checks the password and keeps the session in a signed cookie; the mock
+ * keeps it in this browser.
  */
 export abstract class AuthBackend {
   abstract login(username: string, password: string): Observable<AuthSession>;

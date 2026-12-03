@@ -1,4 +1,4 @@
-/** Error codes shared by the mock adapters and, later, the real API's problem responses. */
+/** Error codes shared by the mock adapters and the API (`backend/src/novadent/errors.py`). */
 export type BackendErrorCode =
   | 'unknown'
   | 'notFound'
@@ -10,7 +10,9 @@ export type BackendErrorCode =
   | 'amountBelowPaid'
   | 'paymentExceedsBalance'
   | 'storageQuota'
+  | 'unavailable'
   | 'badCredentials'
+  | 'tooManyAttempts'
   | 'usernameTaken'
   | 'weakPassword'
   | 'roleInUse'

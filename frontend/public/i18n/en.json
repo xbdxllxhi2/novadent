@@ -387,7 +387,6 @@
     "permissionsHint": "Ticking a permission also ticks the ones it depends on. Unticking it removes the ones that depend on it.",
     "nameArabic": "Name in Arabic",
     "specialty": "Specialty",
-    "practises": "Also practises as a doctor",
     "shownAs": "On visits and prescriptions: {{name}}"
   },
   "roles": {
@@ -452,7 +451,9 @@
     "usernameTaken": "This username is already taken.",
     "weakPassword": "The password is too short.",
     "roleInUse": "This role is still assigned to users.",
-    "ownAccount": "You cannot change your own role or deactivate your account."
+    "ownAccount": "You cannot change your own role or deactivate your account.",
+    "unavailable": "The server cannot be reached. Check the connection, then try again.",
+    "tooManyAttempts": "Too many attempts. Try again in a few minutes."
   },
   "notify": {
     "success": "Success",

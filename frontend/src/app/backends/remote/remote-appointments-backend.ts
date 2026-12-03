@@ -1,24 +1,30 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import type { Appointment } from '../../domain/appointments/appointment.model';
+import type {
+  Appointment,
+  AppointmentFilter,
+  AppointmentInput,
+} from '../../domain/appointments/appointment.model';
 import { AppointmentsBackend } from '../../domain/appointments/appointments-backend';
-import { notImplemented } from './not-implemented';
+import { Api } from './api';
 
 @Injectable({ providedIn: 'root' })
 export class RemoteAppointmentsBackend extends AppointmentsBackend {
-  list(): Observable<Appointment[]> {
-    return notImplemented('AppointmentsBackend.list');
+  private readonly api = inject(Api);
+
+  list(filter: AppointmentFilter): Observable<Appointment[]> {
+    return this.api.get('/appointments', { ...filter });
   }
-  create(): Observable<Appointment> {
-    return notImplemented('AppointmentsBackend.create');
+  create(input: AppointmentInput): Observable<Appointment> {
+    return this.api.post('/appointments', input);
   }
-  update(): Observable<Appointment> {
-    return notImplemented('AppointmentsBackend.update');
+  update(id: string, input: AppointmentInput): Observable<Appointment> {
+    return this.api.put(`/appointments/${id}`, input);
   }
-  cancel(): Observable<Appointment> {
-    return notImplemented('AppointmentsBackend.cancel');
+  cancel(id: string): Observable<Appointment> {
+    return this.api.post(`/appointments/${id}/cancel`);
   }
-  markHonored(): Observable<Appointment> {
-    return notImplemented('AppointmentsBackend.markHonored');
+  markHonored(id: string, consultationId: string): Observable<Appointment> {
+    return this.api.post(`/appointments/${id}/honored`, { consultationId });
   }
 }

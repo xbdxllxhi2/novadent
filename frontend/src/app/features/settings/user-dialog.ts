@@ -21,7 +21,6 @@ import { ConfirmSave } from '../../core/confirm/confirm-save.service';
 import { runsConsultations } from '../../core/auth/permission.model';
 import { SPECIALTIES } from '../../domain/dossiers/dossier.model';
 import {
-  DoctorProfile,
   MIN_PASSWORD_LENGTH,
   StaffUser,
   USERNAME_PATTERN,
@@ -84,17 +83,11 @@ export class UserDialog {
       ? SPECIALTIES.map((id) => ({ id, label: this.transloco.translate('specialty.' + id) }))
       : [],
   );
-  protected readonly profile = signal<DoctorProfile>(emptyProfile());
   private readonly role = computed(() => this.staff.roleById().get(this.draft().roleId));
-  /** Only the Owner role leaves the choice: they run the clinic, and may or may not practise. */
-  protected readonly choosesToPractise = computed(() => {
-    const role = this.role();
-    return !!role?.locked && runsConsultations(role);
-  });
-  protected readonly ownerPractises = signal(false);
+  /** A role that runs consultations makes the person a doctor: their name is then on visits. */
   protected readonly isDoctor = computed(() => {
     const role = this.role();
-    return !!role && runsConsultations(role) && (!role.locked || this.ownerPractises());
+    return !!role && runsConsultations(role);
   });
   protected readonly shownAs = computed(() => doctorName(this.draft().displayName));
   protected readonly usernameValid = computed(() => USERNAME_PATTERN.test(this.draft().username));
@@ -114,12 +107,6 @@ export class UserDialog {
       if (!this.visible()) return;
       untracked(() => {
         this.draft.set({ ...this.user() });
-        const doctor = this.staff.doctor(this.user().doctorId);
-        this.profile.set({
-          nameArabic: doctor?.nameArabic ?? '',
-          specialties: doctor?.specialties ?? [],
-        });
-        this.ownerPractises.set(!!doctor?.active);
         this.password.set('');
         this.submitted.set(false);
       });
@@ -128,10 +115,6 @@ export class UserDialog {
 
   protected patch(patch: Partial<UserDraft>): void {
     this.draft.update((u) => ({ ...u, ...patch }));
-  }
-
-  protected patchProfile(patch: Partial<DoctorProfile>): void {
-    this.profile.update((p) => ({ ...p, ...patch }));
   }
 
   protected generate(): void {
@@ -149,10 +132,9 @@ export class UserDialog {
       this.staff.saveUser(
         { ...u, displayName: u.displayName.trim() },
         this.password() || null,
-        this.isDoctor() ? this.profile() : null,
         () => {
           this.visible.set(false);
-          // Own name, or own practice, changed: the session shows both.
+          // Own name changed: the session shows it.
           if (this.isSelf()) void this.auth.restore();
         },
       );
@@ -162,9 +144,12 @@ export class UserDialog {
 }
 
 export function emptyUser(): UserDraft {
-  return { username: '', displayName: '', roleId: '', doctorId: null, active: true };
-}
-
-function emptyProfile(): DoctorProfile {
-  return { nameArabic: '', specialties: [] };
+  return {
+    username: '',
+    displayName: '',
+    roleId: '',
+    nameArabic: '',
+    specialties: [],
+    active: true,
+  };
 }

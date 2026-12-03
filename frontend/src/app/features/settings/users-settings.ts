@@ -3,6 +3,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { AuthStore } from '../../core/auth/auth.store';
+import { isDoctor } from '../../core/auth/permission.model';
 import type { Specialty } from '../../domain/dossiers/dossier.model';
 import type { StaffUser } from '../../domain/staff/staff.model';
 import { StaffStore } from '../../domain/staff/staff.store';
@@ -36,8 +37,7 @@ export class UsersSettings implements OnInit {
   }
 
   protected specialties(u: StaffUser): Specialty[] {
-    const doctor = this.staff.doctor(u.doctorId);
-    return doctor?.active ? doctor.specialties : [];
+    return isDoctor(u, this.staff.roleById().get(u.roleId)) ? u.specialties : [];
   }
 
   /** Accounts holding more rights than the reader are not theirs to manage. */

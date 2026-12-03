@@ -13,7 +13,6 @@ import type {
 import { Dossier, DossierInput, emptySheet, Sheet } from '../../domain/dossiers/dossier.model';
 import { DossiersBackend } from '../../domain/dossiers/dossiers-backend';
 import type { Patient } from '../../domain/patients/patient.model';
-import type { Doctor } from '../../domain/staff/staff.model';
 import { newId } from './ids';
 import { respond } from './latency';
 import { MockAuthBackend } from './mock-auth-backend';
@@ -293,11 +292,10 @@ export class MockDossiersBackend extends DossiersBackend {
   }
 
   private requireActiveDoctor(doctorId: string): void {
-    const doctor = this.db.collection<Doctor>('doctors').require(doctorId);
-    if (!doctor.active) throw new BackendError('validation', { field: 'doctorId' });
+    this.auth.requireDoctor(doctorId);
   }
 
-  /** A doctor only works their own visits; an Owner who does not practise may act on any. */
+  /** A doctor only works their own visits. */
   private requireOwnDoctor(session: AuthSession, c: Consultation): void {
     if (!actsFor(session, c.doctorId))
       throw new BackendError('forbidden', { permission: 'consultation.write' });

@@ -1,10 +1,11 @@
 import { Environment } from './environment.model';
 
 // Copy this file to `environment.development.ts` (gitignored). `npm start` uses it through the
-// `fileReplacements` entry in angular.json. 'mock' runs the whole UI on in-browser adapters.
+// `fileReplacements` entry in angular.json. 'mock' runs the whole UI on in-browser adapters;
+// 'remote' uses the API on port 8000 (see ../backend/README.md), through proxy.conf.json.
 export const environment: Environment = {
   backend: 'mock',
-  apiBaseUrl: 'http://localhost:8080',
+  apiBaseUrl: '/api',
   keycloak: {
     issuer: 'http://localhost:8081/realms/novadent',
     clientId: 'novadent-frontend',
