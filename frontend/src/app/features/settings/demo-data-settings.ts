@@ -51,7 +51,7 @@ export class DemoDataSettings implements OnInit {
 
   protected readonly info = signal<DemoDataInfo | null>(null);
   protected readonly resetting = signal(false);
-  protected readonly canManage = computed(() => this.auth.can('settings.manage'));
+  protected readonly canManage = computed(() => this.auth.can('settings.demo'));
 
   // Gallery state
   protected readonly galleryToggle = signal(true);

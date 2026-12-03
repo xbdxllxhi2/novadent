@@ -1,0 +1,124 @@
+<app-page-header [title]="'history.title' | transloco" />
+
+<section class="mb-4 rounded-xl border border-surface-700 bg-surface-900 p-4">
+  <div class="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr]">
+    <div class="flex min-w-0 flex-col gap-1 text-caption text-surface-300">
+      {{ 'common.patient' | transloco }}
+      @if (patient()) {
+        <div
+          class="flex h-[42px] items-center justify-between rounded-lg border border-surface-600 ps-3"
+        >
+          @if (selectedPatient(); as p) {
+            <app-patient-name [patient]="p" [compact]="true" />
+          }
+          <p-button
+            icon="pi pi-times"
+            size="small"
+            [text]="true"
+            severity="secondary"
+            [ariaLabel]="'common.clearSelection' | transloco"
+            (onClick)="filter({ patient: null })"
+          />
+        </div>
+      } @else {
+        <app-patient-search (picked)="choosePatient($event)" />
+      }
+    </div>
+    <label class="flex min-w-0 flex-col gap-1 text-caption text-surface-300">
+      {{ 'history.from' | transloco }}
+      <p-datepicker
+        [ngModel]="fromDate()"
+        (ngModelChange)="setDay('from', $event)"
+        dateFormat="D d M yy"
+        [maxDate]="toDate()"
+        [showIcon]="true"
+        [showClear]="true"
+        appendTo="body"
+        styleClass="w-full"
+      />
+    </label>
+    <label class="flex min-w-0 flex-col gap-1 text-caption text-surface-300">
+      {{ 'history.to' | transloco }}
+      <p-datepicker
+        [ngModel]="toDate()"
+        (ngModelChange)="setDay('to', $event)"
+        dateFormat="D d M yy"
+        [minDate]="fromDate()"
+        [showIcon]="true"
+        [showClear]="true"
+        appendTo="body"
+        styleClass="w-full"
+      />
+    </label>
+    <label class="flex min-w-0 flex-col gap-1 text-caption text-surface-300">
+      {{ 'common.doctor' | transloco }}
+      <p-select
+        [ngModel]="doctorId()"
+        (ngModelChange)="filter({ doctor: $event })"
+        [options]="doctorOptions()"
+        optionLabel="nameLatin"
+        optionValue="id"
+        appendTo="body"
+        styleClass="w-full"
+      />
+    </label>
+  </div>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <p-selectbutton
+      [ngModel]="paymentFilter()"
+      (ngModelChange)="filter({ payment: $event === 'all' ? null : $event })"
+      [options]="paymentOptions"
+      [allowEmpty]="false"
+      size="small"
+      [attr.aria-label]="'consultation.payment' | transloco"
+    >
+      <ng-template #item let-o>{{ 'history.' + o | transloco }}</ng-template>
+    </p-selectbutton>
+    @if (filtered()) {
+      <p-button
+        [label]="'history.clear' | transloco"
+        icon="pi pi-filter-slash"
+        size="small"
+        [text]="true"
+        severity="secondary"
+        (onClick)="clear()"
+      />
+    }
+  </div>
+</section>
+
+<div class="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <app-kpi-tile [label]="'history.count' | transloco" [value]="'' + count()" icon="users" />
+  <app-kpi-tile
+    [label]="'payment.total' | transloco"
+    [value]="totals().billed | money"
+    icon="receipt"
+  />
+  <app-kpi-tile
+    [label]="'reception.paidLabel' | transloco"
+    [value]="totals().collected | money"
+    icon="wallet"
+  />
+  <app-kpi-tile
+    [label]="'reception.kpiOutstanding' | transloco"
+    [value]="totals().outstanding | money"
+    icon="exclamation-circle"
+  />
+</div>
+
+<app-visit-table
+  [consultations]="visits()"
+  [showPatient]="true"
+  [canCollect]="canPay()"
+  [loading]="loading()"
+  (open)="open($event)"
+  (collect)="collect($event)"
+/>
+
+@if (payFor(); as c) {
+  <app-payment-dialog
+    [visible]="payOpen()"
+    (visibleChange)="paymentClosed($event)"
+    [consultation]="c"
+  />
+}

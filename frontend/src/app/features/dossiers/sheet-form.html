@@ -1,0 +1,106 @@
+@for (s of sections(); track s.titleKey) {
+  <section class="rounded-xl border border-surface-700 bg-surface-900 p-5">
+    <div class="mb-3 flex min-h-[35px] items-center justify-between gap-2">
+      <h2 class="text-ui-lg font-semibold">{{ s.titleKey | transloco }}</h2>
+      @if (!readonly() && !editing()) {
+        <p-button
+          [label]="'common.edit' | transloco"
+          icon="pi pi-pencil"
+          size="small"
+          [outlined]="true"
+          severity="secondary"
+          (onClick)="edit(s)"
+        />
+      }
+    </div>
+
+    @if (editing() === s) {
+      <div class="flex flex-col gap-3">
+        @for (f of s.fields; track f.key) {
+          <label class="flex flex-col items-start gap-1 text-caption text-surface-300">
+            {{ 'sheet.' + f.key | transloco }}
+            @switch (f.type) {
+              @case ('text') {
+                <textarea
+                  pTextarea
+                  rows="3"
+                  class="w-full"
+                  dir="auto"
+                  [ngModel]="draft()[f.key]"
+                  (ngModelChange)="patch(f.key, $event)"
+                  [placeholder]="f.placeholderKey ? (f.placeholderKey | transloco) : ''"
+                ></textarea>
+              }
+              @case ('line') {
+                <input
+                  pInputText
+                  class="w-full"
+                  dir="auto"
+                  autocomplete="off"
+                  [ngModel]="draft()[f.key]"
+                  (ngModelChange)="patch(f.key, $event)"
+                />
+              }
+              @case ('number') {
+                <p-inputnumber
+                  class="w-full"
+                  [ngModel]="$any(draft()[f.key])"
+                  (ngModelChange)="patch(f.key, $event)"
+                  [min]="f.min"
+                  [max]="f.max"
+                  [suffix]="f.suffix"
+                  styleClass="w-full"
+                  inputStyleClass="w-full num"
+                />
+              }
+              @case ('switch') {
+                <p-toggleswitch [ngModel]="draft()[f.key]" (ngModelChange)="patch(f.key, $event)" />
+              }
+              @case ('choice') {
+                <p-selectbutton
+                  [ngModel]="draft()[f.key]"
+                  (ngModelChange)="patch(f.key, $event)"
+                  [options]="f.options"
+                  [allowEmpty]="true"
+                />
+              }
+            }
+          </label>
+        }
+        <div class="flex justify-end gap-2">
+          <p-button
+            [label]="'common.cancel' | transloco"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+            (onClick)="cancel()"
+          />
+          <p-button
+            [label]="'common.save' | transloco"
+            icon="pi pi-check"
+            size="small"
+            [disabled]="!dirty()"
+            [loading]="saving()"
+            (onClick)="submit(s)"
+          />
+        </div>
+      </div>
+    } @else {
+      <dl class="grid gap-x-6 gap-y-3 text-ui sm:grid-cols-[170px_minmax(0,1fr)]">
+        @for (f of s.fields; track f.key) {
+          @let v = values()[f.key];
+          <dt class="text-caption text-surface-400">{{ 'sheet.' + f.key | transloco }}</dt>
+          <dd class="whitespace-pre-line text-surface-100" dir="auto">
+            @if (f.type === 'switch') {
+              {{ (v ? 'common.yes' : 'common.no') | transloco }}
+            } @else if (v === null || v === '') {
+              <span class="text-surface-400">{{ 'sheet.empty' | transloco }}</span>
+            } @else {
+              <span>{{ v }}{{ f.suffix }}</span>
+            }
+          </dd>
+        }
+      </dl>
+    }
+  </section>
+}

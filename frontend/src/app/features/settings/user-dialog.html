@@ -1,0 +1,154 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  position="top"
+  [header]="(isNew() ? 'staff.newUser' : 'staff.editUser') | transloco"
+  [style]="{ width: 'min(92vw, 480px)' }"
+>
+  <div class="flex flex-col gap-3">
+    <label class="flex flex-col gap-1 text-caption text-surface-300">
+      {{ 'staff.displayName' | transloco }}
+      <input
+        pInputText
+        [ngModel]="draft().displayName"
+        (ngModelChange)="patch({ displayName: $event })"
+        [invalid]="submitted() && !draft().displayName.trim()"
+        class="w-full"
+        autocomplete="off"
+      />
+    </label>
+    <label class="flex flex-col gap-1 text-caption text-surface-300">
+      {{ 'staff.role' | transloco }}
+      <p-select
+        [ngModel]="draft().roleId"
+        (ngModelChange)="patch({ roleId: $event })"
+        [options]="roleOptions()"
+        optionLabel="label"
+        optionValue="id"
+        [disabled]="isSelf()"
+        [invalid]="submitted() && !draft().roleId"
+        appendTo="body"
+        styleClass="w-full"
+      />
+    </label>
+    @if (choosesToPractise()) {
+      <label class="flex items-center gap-2 text-caption text-surface-300">
+        <p-toggleswitch [ngModel]="ownerPractises()" (ngModelChange)="ownerPractises.set($event)" />
+        {{ 'staff.practises' | transloco }}
+      </label>
+    }
+    @if (isDoctor()) {
+      <div class="mt-1 flex flex-col gap-3 border-t border-surface-700 pt-4">
+        <label class="flex flex-col gap-1 text-caption text-surface-300">
+          {{ 'staff.nameArabic' | transloco }}
+          <input
+            pInputText
+            [ngModel]="profile().nameArabic"
+            (ngModelChange)="patchProfile({ nameArabic: $event })"
+            class="w-full"
+            dir="rtl"
+            lang="ar"
+            autocomplete="off"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-caption text-surface-300">
+          {{ 'staff.specialty' | transloco }}
+          <input
+            pInputText
+            [ngModel]="profile().specialty"
+            (ngModelChange)="patchProfile({ specialty: $event })"
+            class="w-full"
+            dir="auto"
+            autocomplete="off"
+          />
+        </label>
+        @if (draft().displayName.trim()) {
+          <p class="text-meta text-surface-400">
+            {{ 'staff.shownAs' | transloco: { name: shownAs() } }}
+          </p>
+        }
+      </div>
+    }
+
+    <div class="mt-1 flex flex-col gap-3 border-t border-surface-700 pt-4">
+      <label class="flex flex-col gap-1 text-caption text-surface-300">
+        {{ 'staff.username' | transloco }}
+        <input
+          pInputText
+          [ngModel]="draft().username"
+          (ngModelChange)="patch({ username: $event.trim().toLowerCase() })"
+          [invalid]="submitted() && !usernameValid()"
+          class="w-full"
+          dir="ltr"
+          autocomplete="off"
+          autocapitalize="none"
+        />
+        <span
+          class="text-meta"
+          [class.text-danger]="submitted() && !usernameValid()"
+          [class.text-surface-400]="!submitted() || usernameValid()"
+          >{{ 'staff.usernameRule' | transloco }}</span
+        >
+      </label>
+      @if (canSetPassword()) {
+        <label class="flex flex-col gap-1 text-caption text-surface-300">
+          {{ (isNew() ? 'auth.password' : 'staff.newPassword') | transloco }}
+          <span class="flex gap-2">
+            <input
+              pInputText
+              [ngModel]="password()"
+              (ngModelChange)="password.set($event)"
+              [invalid]="submitted() && !passwordValid()"
+              class="min-w-0 flex-1"
+              dir="ltr"
+              autocomplete="new-password"
+              autocapitalize="none"
+              spellcheck="false"
+            />
+            <p-button
+              type="button"
+              [label]="'staff.generate' | transloco"
+              severity="secondary"
+              [outlined]="true"
+              (onClick)="generate()"
+            />
+          </span>
+          <span
+            class="text-meta"
+            [class.text-danger]="submitted() && !passwordValid()"
+            [class.text-surface-400]="!submitted() || passwordValid()"
+            >{{
+              (isNew() ? 'staff.passwordRule' : 'staff.passwordKeep')
+                | transloco: { count: minLength }
+            }}</span
+          >
+        </label>
+      }
+    </div>
+
+    <label class="flex items-center gap-2 text-caption text-surface-300">
+      <p-toggleswitch
+        [ngModel]="draft().active"
+        (ngModelChange)="patch({ active: $event })"
+        [disabled]="isSelf()"
+      />
+      {{ 'common.active' | transloco }}
+    </label>
+  </div>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | transloco"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="visible.set(false)"
+    />
+    <p-button
+      [label]="'common.save' | transloco"
+      icon="pi pi-check"
+      [loading]="staff.saving()"
+      (onClick)="submit()"
+    />
+  </ng-template>
+</p-dialog>

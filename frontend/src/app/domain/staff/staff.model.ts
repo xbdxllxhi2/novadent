@@ -1,50 +1,23 @@
-export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
-export const WEEKDAYS: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-
-/** `HH:mm` local times. */
-export interface TimeRange {
-  start: string;
-  end: string;
-}
-
-/** Empty array = closed. Friday is typically a single morning range. */
-export type ClinicHours = Record<Weekday, TimeRange[]>;
-
 export interface ClinicSettings {
   id: 'clinic';
   name: string;
   address: string;
   phone: string;
-  hours: ClinicHours;
-  slotMinutes: 15;
+  /** Default desk charge pre-filled when a visit is registered, integer MRU. */
+  consultationFee: number;
   currency: 'MRU';
 }
 
-/** Fixed swatches for doctor colours (scheduler columns, avatars). Picked in Settings, never typed. */
-export const DOCTOR_COLORS = [
-  '#237A78', // teal
-  '#4677B8', // sky
-  '#7C6FCD', // violet
-  '#C65A86', // rose
-  '#C97D27', // amber
-  '#369E68', // green
-  '#6B7F93', // slate
-  '#9C6B4A', // brown
-] as const;
-
+/**
+ * What visits, fiches and appointments point to. Created and kept in step by the account of a user
+ * who runs consultations; switched off, never deleted, so past visits keep their doctor.
+ */
 export interface Doctor {
   id: string;
   nameLatin: string;
   nameArabic: string;
-  color: string;
+  /** Free text shown on printed documents (`Omnipratique`, `Orthodontie`). */
   specialty?: string;
-  active: boolean;
-}
-
-export interface Chair {
-  id: string;
-  name: string;
-  order: number;
   active: boolean;
 }
 
@@ -53,12 +26,25 @@ export interface StaffUser {
   username: string;
   displayName: string;
   roleId: string;
-  /** Linked doctor when the staff member treats patients. */
+  /** Their doctor record, kept (inactive) if they stop practising. Set by the backend. */
   doctorId: string | null;
   active: boolean;
 }
 
-/** Maps JS `Date.getDay()` (0 = Sunday) to our weekday keys. */
-export function weekdayOf(date: Date): Weekday {
-  return (['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as Weekday[])[date.getDay()];
+export type UserInput = Omit<StaffUser, 'id' | 'doctorId'> & { id?: string };
+
+/** The part of an account only doctors have. */
+export interface DoctorProfile {
+  nameArabic: string;
+  specialty: string;
 }
+
+/** How a user is named on visits and printed documents: `Dr` unless a title is already there. */
+export function doctorName(displayName: string): string {
+  const name = displayName.trim();
+  return /^(dr|pr)\.?\s/i.test(name) ? name : `Dr ${name}`;
+}
+
+export const MIN_PASSWORD_LENGTH = 8;
+/** Lower case, no accents or spaces: typed at every sign-in. */
+export const USERNAME_PATTERN = /^[a-z0-9._-]{3,30}$/;

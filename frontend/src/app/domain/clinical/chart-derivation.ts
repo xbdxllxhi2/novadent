@@ -9,7 +9,6 @@ import {
 function stateOf(entry: ChartEntry): SurfaceState {
   return {
     condition: entry.condition,
-    procedureCode: entry.procedureCode,
     status: entry.status,
     entryId: entry.id,
   };
@@ -43,9 +42,7 @@ function applyEntry(tooth: ToothState, entry: ChartEntry): void {
   if (entry.surfaces.length === 0) {
     tooth.whole = state;
     const clearsSurfaces =
-      entry.status !== 'planned' &&
-      entry.condition !== null &&
-      WHOLE_TOOTH_CONDITIONS.has(entry.condition);
+      entry.status !== 'planned' && WHOLE_TOOTH_CONDITIONS.has(entry.condition);
     if (clearsSurfaces) tooth.surfaces = {};
     return;
   }

@@ -5,7 +5,10 @@ import {
   formatMoney,
   formatPhone,
   normalizePhone,
+  isWithin,
+  localDays,
   parseDateLike,
+  timeZoneLabel,
   toIsoDate,
 } from './formats';
 
@@ -48,8 +51,30 @@ describe('dates', () => {
 
   it('formats with the locale and returns empty for bad input', () => {
     expect(formatDate('2026-03-05', 'en-MR', 'short')).toContain('2026');
+    expect(formatDate('2026-12-04', 'fr-MR', 'short')).toMatch(/^ven. 4 déc. 2026$/);
+    expect(formatDate('2026-12-04', 'fr-MR', 'birth')).toBe('4 décembre 2026');
     expect(formatDate('nope', 'fr-MR')).toBe('');
     expect(formatDate(null, 'fr-MR')).toBe('');
+  });
+
+  it('always gives times their timezone', () => {
+    const at = (offset: number) => ({ getTimezoneOffset: () => offset }) as Date;
+    expect([0, -60, 180, -330].map((o) => timeZoneLabel(at(o)))).toEqual([
+      'GMT+0',
+      'GMT+1',
+      'GMT-3',
+      'GMT+5:30',
+    ]);
+    expect(formatDate(new Date(2026, 2, 5, 9, 5), 'fr-MR', 'time')).toMatch(/^09:05 .?GMT[+-]\d/);
+    expect(formatDate('2026-03-05', 'fr-MR', 'short')).not.toContain('GMT');
+  });
+
+  it('turns local days into the instants that bound them', () => {
+    const day = localDays(new Date(2026, 2, 5, 15, 30));
+    expect(day.from).toBe(new Date(2026, 2, 5).toISOString());
+    expect(day.to).toBe(new Date(2026, 2, 6).toISOString());
+    expect(isWithin(new Date(2026, 2, 5, 23, 59).toISOString(), day)).toBe(true);
+    expect(isWithin(new Date(2026, 2, 6).toISOString(), day)).toBe(false);
   });
 
   it('computes age', () => {

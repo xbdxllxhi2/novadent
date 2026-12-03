@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import type { Role } from '../../core/auth/permission.model';
-import type { Chair, ClinicSettings, Doctor, StaffUser } from './staff.model';
+import type { ClinicSettings, Doctor, DoctorProfile, StaffUser, UserInput } from './staff.model';
 
 export interface DemoDataInfo {
   seedVersion: number;
@@ -12,16 +12,24 @@ export abstract class StaffBackend {
   abstract saveSettings(settings: ClinicSettings): Observable<ClinicSettings>;
 
   abstract listDoctors(): Observable<Doctor[]>;
-  abstract saveDoctor(doctor: Omit<Doctor, 'id'> & { id?: string }): Observable<Doctor>;
-
-  abstract listChairs(): Observable<Chair[]>;
-  abstract saveChair(chair: Omit<Chair, 'id'> & { id?: string }): Observable<Chair>;
 
   abstract listRoles(): Observable<Role[]>;
   abstract saveRole(role: Omit<Role, 'id'> & { id?: string }): Observable<Role>;
+  /** Custom roles nobody holds. */
+  abstract deleteRole(id: string): Observable<void>;
 
   abstract listUsers(): Observable<StaffUser[]>;
-  abstract saveUser(user: Omit<StaffUser, 'id'> & { id?: string }): Observable<StaffUser>;
+  /**
+   * `password` sets or replaces the sign-in password (required for a new user). The real API hands
+   * it to Keycloak as a temporary password; it is never returned.
+   * A role that runs consultations makes the user a doctor, described by `doctor`. For the Owner,
+   * null means they do not practise.
+   */
+  abstract saveUser(
+    user: UserInput,
+    password: string | null,
+    doctor: DoctorProfile | null,
+  ): Observable<StaffUser>;
 
   /** Mock only: returns seed metadata, or null under the remote backend. */
   abstract demoDataInfo(): Observable<DemoDataInfo | null>;

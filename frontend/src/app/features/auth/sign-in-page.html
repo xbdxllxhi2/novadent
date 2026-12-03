@@ -33,37 +33,78 @@
     </div>
   </div>
 
-  <div class="rounded-2xl border border-surface-700 bg-surface-900 p-5 sm:p-6">
-    <h2 class="text-ui-lg font-semibold text-surface-100">
-      {{ 'auth.chooseDemoUser' | transloco }}
-    </h2>
-    <p class="mt-1 text-caption text-surface-400">{{ 'auth.demoHint' | transloco }}</p>
-
-    <div class="mt-5 grid gap-3 sm:grid-cols-2">
-      @for (user of auth.demoUsers(); track user.id) {
-        <button
-          type="button"
-          class="flex items-center gap-3 rounded-xl border border-surface-700 bg-surface-950 px-4 py-3 text-start transition-colors hover:border-primary hover:bg-surface-800 disabled:opacity-60"
-          (click)="signIn(user)"
-          [disabled]="auth.loading()"
-        >
-          <span
-            class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-ui font-semibold text-primary"
-            >{{ initials(user) }}</span
-          >
-          <span class="min-w-0">
-            <span class="block truncate text-ui font-medium text-surface-100">{{
-              user.displayName
-            }}</span>
-            <span class="block truncate text-caption text-surface-400">{{ roleLabel(user) }}</span>
-          </span>
-          <i class="pi pi-arrow-right ms-auto text-surface-400"></i>
-        </button>
-      } @empty {
-        <p class="text-caption text-surface-400 sm:col-span-2">
-          {{ 'common.loading' | transloco }}
-        </p>
-      }
+  <form
+    class="mb-4 rounded-2xl border border-surface-700 bg-surface-900 p-5 sm:p-6"
+    (ngSubmit)="submit()"
+  >
+    <h2 class="mb-4 text-ui-lg font-semibold text-surface-100">{{ 'auth.signIn' | transloco }}</h2>
+    <div class="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      <label class="flex flex-col gap-1 text-caption text-surface-300">
+        {{ 'staff.username' | transloco }}
+        <input
+          pInputText
+          name="username"
+          [ngModel]="username()"
+          (ngModelChange)="username.set($event)"
+          autocomplete="username"
+          autocapitalize="none"
+          dir="ltr"
+          class="w-full"
+        />
+      </label>
+      <label class="flex flex-col gap-1 text-caption text-surface-300">
+        {{ 'auth.password' | transloco }}
+        <p-password
+          name="password"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          [feedback]="false"
+          [toggleMask]="true"
+          autocomplete="current-password"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        />
+      </label>
+      <p-button
+        type="submit"
+        [label]="'auth.signIn' | transloco"
+        [loading]="auth.loading()"
+        [disabled]="!username().trim() || !password()"
+      />
     </div>
-  </div>
+  </form>
+
+  @if (auth.demoUsers().length) {
+    <div class="rounded-2xl border border-surface-700 bg-surface-900 p-5 sm:p-6">
+      <h2 class="text-ui-lg font-semibold text-surface-100">
+        {{ 'auth.chooseDemoUser' | transloco }}
+      </h2>
+      <p class="mt-1 text-caption text-surface-400">{{ 'auth.demoHint' | transloco }}</p>
+
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        @for (user of auth.demoUsers(); track user.id) {
+          <button
+            type="button"
+            class="flex items-center gap-3 rounded-xl border border-surface-700 bg-surface-950 px-4 py-3 text-start transition-colors hover:border-primary hover:bg-surface-800 disabled:opacity-60"
+            (click)="signIn(user)"
+            [disabled]="auth.loading()"
+          >
+            <span
+              class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary/15 text-ui font-semibold text-primary"
+              >{{ initials(user) }}</span
+            >
+            <span class="min-w-0">
+              <span class="block truncate text-ui font-medium text-surface-100">{{
+                user.displayName
+              }}</span>
+              <span class="block truncate text-caption text-surface-400">{{
+                roleLabel(user)
+              }}</span>
+            </span>
+            <i class="pi pi-arrow-right ms-auto text-surface-400"></i>
+          </button>
+        }
+      </div>
+    </div>
+  }
 </div>

@@ -1,0 +1,86 @@
+@let c = consultation();
+
+<div class="col-span-2 flex items-center gap-2 @5xl:col-span-1">
+  @if (index() !== null) {
+    <span
+      class="num flex h-6 w-6 flex-none items-center justify-center rounded-full bg-warn/15 text-meta font-semibold text-warn"
+      >{{ index()! + 1 }}</span
+    >
+  }
+  <span class="num whitespace-nowrap text-caption text-surface-300">{{
+    c.arrivedAt | appDate: 'time'
+  }}</span>
+</div>
+
+<div class="order-1 col-span-3 min-w-0 @5xl:order-none @5xl:col-span-1">
+  @if (patient(); as p) {
+    <a [routerLink]="['/patients', p.id]" class="flex min-w-0 hover:underline"
+      ><app-patient-name [patient]="p" [compact]="true"
+    /></a>
+    @if (canReadClinical() && (p.alerts.length || specialty())) {
+      <div class="mt-1 flex flex-wrap items-center gap-1.5">
+        @if (p.alerts.length) {
+          <app-medical-alerts [alerts]="p.alerts" />
+        }
+        @if (specialty(); as s) {
+          <app-specialty-tag [specialty]="s" />
+        }
+      </div>
+    }
+  } @else {
+    <span class="text-caption text-surface-400">{{ 'common.loading' | transloco }}</span>
+  }
+</div>
+
+<div class="order-1 col-span-3 min-w-0 text-caption @5xl:order-none @5xl:col-span-1">
+  @if (showDoctor() && doctor(); as d) {
+    <p class="text-surface-100">{{ d.nameLatin }}</p>
+  }
+  <p class="truncate text-surface-400" dir="auto" [title]="c.reason">{{ c.reason || '-' }}</p>
+</div>
+
+<div class="order-1 @5xl:order-none @5xl:text-end">
+  <span class="block text-meta text-surface-400 @5xl:hidden">{{
+    'payment.total' | transloco
+  }}</span>
+  <span class="num whitespace-nowrap text-caption text-surface-100">{{
+    priced() ? (total() | money) : '-'
+  }}</span>
+</div>
+<div class="order-1 @5xl:order-none @5xl:text-end">
+  <span class="block text-meta text-surface-400 @5xl:hidden">{{
+    'reception.paidLabel' | transloco
+  }}</span>
+  <span class="num whitespace-nowrap text-caption text-surface-300">{{
+    priced() ? (c.paid | money) : '-'
+  }}</span>
+</div>
+<div class="order-1 @5xl:order-none @5xl:text-end">
+  <span class="block text-meta text-surface-400 @5xl:hidden">{{
+    'payment.balanceShort' | transloco
+  }}</span>
+  <span
+    class="num whitespace-nowrap text-caption"
+    [class.font-semibold]="balance() > 0"
+    [class.text-danger]="balance() > 0"
+    [class.text-surface-300]="balance() === 0"
+    >{{ priced() ? (balance() | money) : '-' }}</span
+  >
+</div>
+
+<div class="flex flex-col items-end gap-0.5 @5xl:items-start @5xl:ps-3">
+  <app-status-tag [tone]="priced() ? payTone() : 'neutral'">{{
+    'payState.' + (priced() ? payState() : 'unset') | transloco
+  }}</app-status-tag>
+  @if (priced() && c.treatmentAmount === null && c.status !== 'waiting') {
+    <span class="whitespace-nowrap text-meta text-surface-400">{{
+      'consultation.treatmentUnset' | transloco
+    }}</span>
+  }
+</div>
+
+<div
+  class="order-2 col-span-3 flex items-center gap-1 @5xl:order-none @5xl:col-span-1 @5xl:justify-end"
+>
+  <ng-content />
+</div>

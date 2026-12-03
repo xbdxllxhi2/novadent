@@ -31,13 +31,6 @@ import { TranslocoModule } from '@jsverse/transloco';
       <li class="flex items-center gap-1.5">
         <span
           class="h-3 w-3 rounded-sm"
-          style="background: color-mix(in srgb, var(--p-orange-500) 70%, var(--p-surface-900))"
-        ></span
-        >{{ 'clinicalStatus.in-progress' | transloco }}
-      </li>
-      <li class="flex items-center gap-1.5">
-        <span
-          class="h-3 w-3 rounded-sm"
           style="background: color-mix(in srgb, var(--p-primary-color) 75%, var(--p-surface-900))"
         ></span
         >{{ 'clinicalStatus.completed' | transloco }}
@@ -47,7 +40,6 @@ import { TranslocoModule } from '@jsverse/transloco';
           >X</span
         >{{ 'conditions.missing' | transloco }}
       </li>
-      <li class="text-surface-500">{{ 'odontogram.shiftHint' | transloco }}</li>
     </ul>
   `,
   host: { class: 'block' },

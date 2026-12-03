@@ -6,14 +6,15 @@ export type BackendErrorCode =
   | 'unauthenticated'
   | 'validation'
   | 'conflict'
-  | 'appointmentConflictDoctor'
-  | 'appointmentConflictChair'
-  | 'appointmentBlocked'
-  | 'outsideHours'
-  | 'invoiceNotVoidable'
+  | 'amountNotSet'
+  | 'amountBelowPaid'
   | 'paymentExceedsBalance'
-  | 'nothingToInvoice'
-  | 'storageQuota';
+  | 'storageQuota'
+  | 'badCredentials'
+  | 'usernameTaken'
+  | 'weakPassword'
+  | 'roleInUse'
+  | 'ownAccount';
 
 /** Thrown by backends; stores hand it to NotifyService.failure() which maps it to `errors.<code>`. */
 export class BackendError extends Error {

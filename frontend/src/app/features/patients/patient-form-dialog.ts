@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, input, model, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  untracked,
+} from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
@@ -10,6 +19,8 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { SelectButton } from 'primeng/selectbutton';
 import { Textarea } from 'primeng/textarea';
+import { AuthStore } from '../../core/auth/auth.store';
+import { ConfirmSave } from '../../core/confirm/confirm-save.service';
 import { normalizePhone, parseDateLike, toIsoDate } from '../../core/i18n/formats';
 import type {
   AlertKind,
@@ -19,7 +30,6 @@ import type {
   PatientInput,
 } from '../../domain/patients/patient.model';
 import { PatientsStore } from '../../domain/patients/patients.store';
-import { StaffStore } from '../../domain/staff/staff.store';
 import { newId } from '../../backends/mock/ids';
 
 interface AlertForm {
@@ -29,7 +39,7 @@ interface AlertForm {
   severity: AlertSeverity;
 }
 
-/** Create or edit a patient. Pass `patient` null for creation. */
+/** Create or edit a patient's demographics. Pass `patient` null for creation. */
 @Component({
   selector: 'app-patient-form-dialog',
   imports: [
@@ -49,14 +59,17 @@ interface AlertForm {
 })
 export class PatientFormDialog {
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthStore);
+  private readonly confirmSave = inject(ConfirmSave);
   protected readonly store = inject(PatientsStore);
-  protected readonly staff = inject(StaffStore);
 
   readonly visible = model(false);
   readonly patient = input<Patient | null>(null);
   readonly saved = output<Patient>();
 
   protected readonly isEdit = computed(() => this.patient() !== null);
+  /** Medical history is clinical: the desk neither sees nor edits it. */
+  protected readonly canEditMedical = computed(() => this.auth.can('alert.write'));
   protected readonly genderOptions = [
     { value: 'M', labelKey: 'patients.male' },
     { value: 'F', labelKey: 'patients.female' },
@@ -75,14 +88,14 @@ export class PatientFormDialog {
     phone: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
     phone2: [''],
     address: [''],
-    primaryDoctorId: [null as string | null],
+    profession: [''],
     notes: [''],
     alerts: this.fb.array<FormGroup>([]),
   });
 
   constructor() {
     effect(() => {
-      if (this.visible()) this.reset(this.patient());
+      if (this.visible()) untracked(() => this.reset(this.patient()));
     });
   }
 
@@ -129,7 +142,7 @@ export class PatientFormDialog {
       phone,
       phone2: v.phone2.trim() ? normalizePhone(v.phone2) : null,
       address: v.address.trim() || null,
-      primaryDoctorId: v.primaryDoctorId,
+      profession: v.profession.trim() || null,
       alerts: (v.alerts as AlertForm[]).map((a) => ({
         id: a.id,
         kind: a.kind,
@@ -143,7 +156,7 @@ export class PatientFormDialog {
       this.visible.set(false);
       this.saved.emit(p);
     };
-    if (existing) this.store.update(existing.id, input, done);
+    if (existing) this.confirmSave.ask(() => this.store.update(existing.id, input, done));
     else this.store.create(input, done);
   }
 
@@ -159,7 +172,7 @@ export class PatientFormDialog {
       phone: patient ? patient.phone.replace(/^\+222/, '') : '',
       phone2: patient?.phone2 ? patient.phone2.replace(/^\+222/, '') : '',
       address: patient?.address ?? '',
-      primaryDoctorId: patient?.primaryDoctorId ?? null,
+      profession: patient?.profession ?? '',
       notes: patient?.notes ?? '',
     });
     for (const a of patient?.alerts ?? []) this.addAlert(a);

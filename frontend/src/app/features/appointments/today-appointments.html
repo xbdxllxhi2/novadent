@@ -1,0 +1,54 @@
+@if (appointments().length) {
+  <div class="hidden py-2 text-meta text-surface-400 @3xl:grid" [class]="columns">
+    <span>{{ 'common.time' | transloco }}</span>
+    <span>{{ 'common.patient' | transloco }}</span>
+    <span>{{ 'patients.fileNumber' | transloco }}</span>
+    <span>{{ 'patients.phone' | transloco }}</span>
+    <span>{{ (showDoctor() ? 'visit.doctorAndReason' : 'visit.reason') | transloco }}</span>
+    <span></span>
+  </div>
+}
+@for (a of appointments(); track a.id) {
+  @let p = patients.get(a.patientId);
+  <div class="grid grid-cols-2 items-center gap-x-4 gap-y-2 py-3" [class]="columns">
+    <span class="num whitespace-nowrap text-caption text-surface-300">{{
+      a.startsAt | appDate: 'time'
+    }}</span>
+    <div class="order-2 @3xl:order-none col-span-2 min-w-0 @3xl:col-span-1">
+      @if (p) {
+        <a [routerLink]="['/patients', p.id]" class="flex min-w-0 hover:underline"
+          ><app-patient-name [patient]="p" [compact]="true"
+        /></a>
+      }
+    </div>
+    <div class="order-2 @3xl:order-none text-caption text-surface-100">
+      <span class="block text-meta text-surface-400 @3xl:hidden">{{
+        'patients.fileNumber' | transloco
+      }}</span>
+      <span class="num whitespace-nowrap">{{ p?.fileNumber }}</span>
+    </div>
+    <div class="order-2 @3xl:order-none text-caption text-surface-100">
+      <span class="block text-meta text-surface-400 @3xl:hidden">{{
+        'patients.phone' | transloco
+      }}</span>
+      <span class="num whitespace-nowrap" dir="ltr">{{ p?.phone | phone }}</span>
+    </div>
+    <div class="order-2 @3xl:order-none col-span-2 min-w-0 text-caption @3xl:col-span-1">
+      @if (showDoctor()) {
+        <p class="truncate text-surface-100">{{ staff.doctor(a.doctorId)?.nameLatin }}</p>
+      }
+      <p class="truncate text-surface-400" dir="auto" [title]="a.reason">
+        {{ a.reason || '-' }}
+      </p>
+    </div>
+    <div class="order-1 justify-self-end @3xl:order-none">
+      @if (action(); as t) {
+        <ng-container *ngTemplateOutlet="t; context: { $implicit: a }" />
+      }
+    </div>
+  </div>
+} @empty {
+  <p class="py-3 text-caption text-surface-400">
+    {{ 'appointments.noneForDay' | transloco }}
+  </p>
+}

@@ -9,27 +9,7 @@
 
 <div class="min-w-0 flex-1">
   @if (canSearch()) {
-    <p-autocomplete
-      [(ngModel)]="query"
-      [suggestions]="suggestions()"
-      (completeMethod)="search($event)"
-      (onSelect)="open($event)"
-      [minLength]="2"
-      [delay]="200"
-      [optionLabel]="patientLabel"
-      [placeholder]="'home.quickSearchPlaceholder' | transloco"
-      inputStyleClass="w-full"
-      styleClass="w-full max-w-md"
-      [showEmptyMessage]="true"
-      [emptyMessage]="'patients.noResults' | transloco"
-    >
-      <ng-template #item let-patient>
-        <div class="flex items-center justify-between gap-3">
-          <app-patient-name [patient]="patient" />
-          <span class="num text-caption text-surface-400">{{ patient.phone | phone }}</span>
-        </div>
-      </ng-template>
-    </p-autocomplete>
+    <app-patient-search class="hidden max-w-xl md:flex" (picked)="open($event)" />
   }
 </div>
 

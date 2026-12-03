@@ -1,0 +1,135 @@
+<section class="overflow-hidden rounded-xl border border-surface-700 bg-surface-900">
+  <div class="flex items-center justify-between border-b border-surface-700 px-4 py-2.5">
+    <h2 class="text-ui-lg font-semibold">{{ 'staff.rolesAndPermissions' | transloco }}</h2>
+    @if (canCreate()) {
+      <p-button
+        [label]="'staff.newRole' | transloco"
+        icon="pi pi-plus"
+        size="small"
+        (onClick)="editRole()"
+      />
+    }
+  </div>
+  <ul class="divide-y divide-surface-700">
+    @for (r of staff.roles(); track r.id) {
+      <li class="flex items-center gap-3 px-4 py-2.5">
+        <span
+          class="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-surface-800 text-surface-400"
+          ><i class="pi" [class.pi-lock]="r.locked" [class.pi-shield]="!r.locked"></i
+        ></span>
+        <div class="min-w-0 flex-1">
+          <p class="text-caption font-medium text-surface-100">
+            {{ roleName(r) }}
+            @if (r.builtIn) {
+              <span class="ms-1 text-meta font-normal text-surface-400"
+                >({{ 'staff.builtIn' | transloco }})</span
+              >
+            }
+          </p>
+          <p class="flex gap-4 text-meta text-surface-400">
+            <span>{{ 'staff.permissionCount' | transloco: { count: r.permissions.length } }}</span>
+            <span>{{ 'staff.userCount' | transloco: { count: userCount(r) } }}</span>
+          </p>
+        </div>
+        @if (canDelete(r)) {
+          <p-button
+            icon="pi pi-trash"
+            size="small"
+            [text]="true"
+            severity="danger"
+            [ariaLabel]="'staff.deleteRole' | transloco"
+            (onClick)="askDelete(r)"
+          />
+        }
+        @if (canEdit(r)) {
+          <p-button
+            icon="pi pi-pencil"
+            size="small"
+            [text]="true"
+            severity="secondary"
+            (onClick)="editRole(r)"
+            [ariaLabel]="'common.edit' | transloco"
+          />
+        }
+      </li>
+    }
+  </ul>
+</section>
+
+<p-dialog
+  [visible]="roleOpen()"
+  (visibleChange)="roleOpen.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  position="top"
+  [header]="(role().id ? 'staff.editRole' : 'staff.newRole') | transloco"
+  [style]="{ width: 'min(96vw, 860px)' }"
+>
+  <div class="flex flex-col gap-4">
+    <label class="flex flex-col gap-1 text-caption text-surface-300">
+      {{ 'staff.roleName' | transloco }}
+      <input
+        pInputText
+        [ngModel]="role().name"
+        (ngModelChange)="role.set({ ...role(), name: $event })"
+        class="w-full max-w-sm"
+      />
+    </label>
+    <div>
+      <p class="text-meta uppercase tracking-[0.6px] text-surface-400">
+        {{ 'staff.permissions' | transloco }}
+      </p>
+      <p class="mb-3 mt-1 text-caption text-surface-400">
+        {{ 'staff.permissionsHint' | transloco }}
+      </p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        @for (g of groups; track g.group) {
+          <fieldset class="rounded-lg border border-surface-700 p-3">
+            <legend class="px-1 text-caption font-semibold text-surface-200">
+              <label class="flex items-center gap-2">
+                <p-checkbox
+                  [binary]="true"
+                  [ngModel]="heldIn(g) === g.permissions.length"
+                  [indeterminate]="heldIn(g) > 0 && heldIn(g) < g.permissions.length"
+                  [disabled]="!auth.canAll(...g.permissions)"
+                  (ngModelChange)="toggle(g.permissions, $event)"
+                />
+                {{ 'permissions.group_' + g.group | transloco }}
+                <span class="num font-normal text-surface-400"
+                  >{{ heldIn(g) }}/{{ g.permissions.length }}</span
+                >
+              </label>
+            </legend>
+            <div class="flex flex-col gap-1.5">
+              @for (p of g.permissions; track p) {
+                <label class="flex items-center gap-2 text-caption text-surface-300">
+                  <p-checkbox
+                    [binary]="true"
+                    [ngModel]="hasPermission(p)"
+                    [disabled]="!auth.can(p)"
+                    (ngModelChange)="toggle([p], $event)"
+                  />
+                  {{ labelKey(p) | transloco }}
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
+      </div>
+    </div>
+  </div>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | transloco"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="roleOpen.set(false)"
+    />
+    <p-button
+      [label]="'common.save' | transloco"
+      icon="pi pi-check"
+      [loading]="staff.saving()"
+      (onClick)="saveRole()"
+    />
+  </ng-template>
+</p-dialog>

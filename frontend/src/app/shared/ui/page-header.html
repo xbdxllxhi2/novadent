@@ -1,9 +1,31 @@
+@if (crumbs().length) {
+  <nav
+    [attr.aria-label]="'nav.breadcrumb' | transloco"
+    class="sticky top-0 z-20 -mx-4 -mt-5 mb-4 border-b border-surface-700 bg-surface-950 px-4 py-3 sm:-mx-6 sm:px-6"
+  >
+    <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-surface-400">
+      @for (c of crumbs(); track $index) {
+        <li class="flex items-center gap-2">
+          <a [routerLink]="c.link" class="text-primary hover:underline">{{ c.label }}</a>
+          <i class="pi pi-angle-right text-meta rtl:rotate-180" aria-hidden="true"></i>
+        </li>
+      }
+      <li aria-current="page">{{ title() }}</li>
+    </ol>
+  </nav>
+}
 <div class="flex flex-wrap items-end justify-between gap-3 pb-4">
   <div class="min-w-0">
-    <h1 class="truncate text-[22px] font-semibold leading-tight text-surface-100">{{ title() }}</h1>
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="truncate text-[22px] font-semibold leading-tight text-surface-100">
+        {{ title() }}
+      </h1>
+      <ng-content select="[headerTags]" />
+    </div>
     @if (subtitle()) {
       <p class="mt-1 text-caption text-surface-400">{{ subtitle() }}</p>
     }
+    <ng-content select="[headerFacts]" />
   </div>
   <div class="flex flex-wrap items-center gap-2">
     <ng-content />

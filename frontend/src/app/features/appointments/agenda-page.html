@@ -1,0 +1,266 @@
+<app-page-header [title]="'appointments.title' | transloco" [subtitle]="title()">
+  @if (canBook()) {
+    <p-button
+      [label]="'appointments.newAppointment' | transloco"
+      icon="pi pi-calendar-plus"
+      (onClick)="book()"
+    />
+  }
+</app-page-header>
+
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <p-button
+    icon="pi pi-chevron-left"
+    [outlined]="true"
+    severity="secondary"
+    [ariaLabel]="'appointments.previous' | transloco"
+    (onClick)="shift(-1)"
+  />
+  <p-datepicker
+    [ngModel]="date()"
+    (ngModelChange)="setDate($event)"
+    dateFormat="D d M yy"
+    [showIcon]="true"
+    appendTo="body"
+    styleClass="w-[210px]"
+  />
+  <p-button
+    icon="pi pi-chevron-right"
+    [outlined]="true"
+    severity="secondary"
+    [ariaLabel]="'appointments.next' | transloco"
+    (onClick)="shift(1)"
+  />
+  <p-button
+    [label]="'appointments.today' | transloco"
+    [text]="true"
+    [disabled]="isToday()"
+    (onClick)="goToday()"
+  />
+  <p-selectbutton
+    [ngModel]="view()"
+    (ngModelChange)="view.set($event)"
+    [options]="viewOptions"
+    optionValue="value"
+    [allowEmpty]="false"
+    size="small"
+  >
+    <ng-template #item let-o>{{ o.labelKey | transloco }}</ng-template>
+  </p-selectbutton>
+  <p-select
+    class="ms-auto"
+    [ngModel]="doctorId()"
+    (ngModelChange)="doctorId.set($event)"
+    [options]="doctorOptions()"
+    optionLabel="nameLatin"
+    optionValue="id"
+    appendTo="body"
+    styleClass="w-[220px]"
+  />
+</div>
+
+@switch (view()) {
+  @case ('day') {
+    <div class="rounded-xl border border-surface-700 bg-surface-900">
+      <div class="divide-y divide-surface-800 px-4">
+        @for (a of dayItems(); track a.id) {
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+            <span class="num w-[110px] flex-none whitespace-nowrap text-caption text-surface-300">{{
+              a.startsAt | appDate: 'time'
+            }}</span>
+            <div class="min-w-0 flex-1 basis-[220px]">
+              <div class="flex flex-wrap items-center gap-2">
+                @if (patients.get(a.patientId); as p) {
+                  <button type="button" class="hover:underline" (click)="openPatient(a)">
+                    <app-patient-name [patient]="p" [compact]="true" />
+                  </button>
+                }
+                <app-status-tag [tone]="tone(a)">{{
+                  'apptStatus.' + a.status | transloco
+                }}</app-status-tag>
+              </div>
+              <p class="flex flex-wrap items-center gap-x-3 text-meta text-surface-400">
+                @if (staff.doctor(a.doctorId); as d) {
+                  <span>{{ d.nameLatin }}</span>
+                }
+                <span class="truncate" dir="auto">{{ a.reason }}</span>
+              </p>
+            </div>
+            <div class="flex flex-none items-center gap-1">
+              @if (a.status === 'planned') {
+                @if (canCheckIn() && isToday()) {
+                  <p-button
+                    [label]="'reception.arrived' | transloco"
+                    icon="pi pi-sign-in"
+                    size="small"
+                    [outlined]="true"
+                    [disabled]="!patients.get(a.patientId)"
+                    (onClick)="arrive(a)"
+                  />
+                }
+                @if (canMove()) {
+                  <p-button
+                    icon="pi pi-pencil"
+                    size="small"
+                    [text]="true"
+                    severity="secondary"
+                    [ariaLabel]="'appointments.editAppointment' | transloco"
+                    (onClick)="edit(a)"
+                  />
+                }
+                @if (canCancel()) {
+                  <p-button
+                    icon="pi pi-times"
+                    size="small"
+                    [text]="true"
+                    severity="danger"
+                    [ariaLabel]="'appointments.cancel' | transloco"
+                    (onClick)="cancel(a)"
+                  />
+                }
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="py-6 text-center text-caption text-surface-400">
+            {{ 'appointments.noneForDay' | transloco }}
+          </p>
+        }
+      </div>
+    </div>
+  }
+
+  @case ('week') {
+    <div class="overflow-x-auto rounded-xl border border-surface-700 bg-surface-900">
+      <div class="grid min-w-[840px] grid-cols-7 divide-x divide-surface-800">
+        @for (cell of cells(); track cell.iso) {
+          <div class="flex min-h-[320px] flex-col" [class.bg-primary/5]="cell.isToday">
+            <button
+              type="button"
+              class="flex items-baseline gap-1.5 border-b border-surface-700 px-2 py-2 text-start hover:bg-surface-800"
+              (click)="openDay(cell.date)"
+            >
+              <span class="text-meta uppercase tracking-[0.5px] text-surface-400">{{
+                cell.date | appDate: 'weekday'
+              }}</span>
+              <span
+                class="num text-ui font-semibold"
+                [class.text-primary]="cell.isToday"
+                [class.text-surface-100]="!cell.isToday"
+                >{{ cell.date.getDate() }}</span
+              >
+              @if (cell.items.length) {
+                <span class="ms-auto num text-meta text-surface-400">{{ cell.items.length }}</span>
+              }
+            </button>
+            <div class="flex flex-col gap-1 p-1.5">
+              @for (a of cell.items; track a.id) {
+                <button
+                  type="button"
+                  class="rounded-md border-s-2 bg-surface-950 px-2 py-1 text-start hover:bg-surface-800"
+                  [class.border-primary]="a.status === 'planned'"
+                  [class.border-success]="a.status === 'honored'"
+                  [class.border-surface-600]="a.status === 'cancelled'"
+                  [class.opacity-60]="a.status === 'cancelled'"
+                  (click)="pick(a)"
+                >
+                  <span class="flex items-center gap-1.5">
+                    <span class="num text-meta text-surface-300">{{
+                      a.startsAt | appDate: 'time'
+                    }}</span>
+                  </span>
+                  @if (patients.get(a.patientId); as p) {
+                    <span
+                      class="block truncate text-caption text-surface-100"
+                      [class.line-through]="a.status === 'cancelled'"
+                      ><app-patient-name [patient]="p" [compact]="true"
+                    /></span>
+                  }
+                  @if (a.reason) {
+                    <span class="block truncate text-meta text-surface-400" dir="auto">{{
+                      a.reason
+                    }}</span>
+                  }
+                  @if (!doctorId() && staff.doctor(a.doctorId); as d) {
+                    <span class="block truncate text-meta text-surface-300" [title]="d.nameLatin">{{
+                      d.nameLatin
+                    }}</span>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @case ('month') {
+    <div class="overflow-x-auto rounded-xl border border-surface-700 bg-surface-900">
+      <div class="grid min-w-[840px] grid-cols-7 border-b border-surface-700">
+        @for (cell of cells().slice(0, 7); track cell.iso) {
+          <div class="px-2 py-1.5 text-meta uppercase tracking-[0.5px] text-surface-400">
+            {{ cell.date | appDate: 'weekday' }}
+          </div>
+        }
+      </div>
+      <div class="grid min-w-[840px] grid-cols-7">
+        @for (cell of cells(); track cell.iso) {
+          <button
+            type="button"
+            class="flex min-h-[104px] flex-col items-stretch border-b border-e border-surface-800 p-1.5 text-start hover:bg-surface-800"
+            [class.bg-primary/5]="cell.isToday"
+            [class.opacity-50]="!cell.inMonth"
+            (click)="openDay(cell.date)"
+          >
+            <span
+              class="num mb-1 self-end text-caption font-semibold"
+              [class.text-primary]="cell.isToday"
+              [class.text-surface-200]="!cell.isToday"
+              >{{ cell.date.getDate() }}</span
+            >
+            @for (a of cell.items.slice(0, monthChips); track a.id) {
+              <span
+                class="mb-1 flex min-w-0 flex-wrap items-center gap-x-1 text-meta"
+                [class.text-surface-100]="a.status !== 'cancelled'"
+                [class.text-surface-400]="a.status === 'cancelled'"
+                [class.line-through]="a.status === 'cancelled'"
+              >
+                <span class="num whitespace-nowrap">{{ a.startsAt | appDate: 'time' }}</span>
+                @if (patients.get(a.patientId); as p) {
+                  <span class="basis-full truncate"
+                    >{{ p.firstNameLatin }} {{ p.lastNameLatin }}</span
+                  >
+                }
+                @if (!doctorId() && staff.doctor(a.doctorId); as d) {
+                  <span class="basis-full truncate text-surface-400" [title]="d.nameLatin">{{
+                    d.nameLatin
+                  }}</span>
+                }
+              </span>
+            }
+            @if (cell.items.length > monthChips) {
+              <span class="text-meta text-primary">{{
+                'appointments.more' | transloco: { count: cell.items.length - monthChips }
+              }}</span>
+            }
+          </button>
+        }
+      </div>
+    </div>
+  }
+}
+
+<app-appointment-dialog
+  [(visible)]="bookOpen"
+  [appointment]="editing()"
+  [doctorIdPreset]="doctorId()"
+  [datePreset]="editing() ? null : iso()"
+/>
+<app-register-visit-dialog
+  [(visible)]="registerOpen"
+  [patient]="arriving() ? (patients.get(arriving()!.patientId) ?? null) : null"
+  [doctorIdPreset]="arriving()?.doctorId ?? null"
+  [reasonPreset]="arriving()?.reason ?? ''"
+  (registered)="registered($event)"
+/>

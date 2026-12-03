@@ -9,9 +9,12 @@ describe('MockDb', () => {
   it('seeds on first use and records the seed version', () => {
     const db = new MockDb();
     expect(db.meta()?.seedVersion).toBe(SEED_VERSION);
-    expect(db.collection<Patient>('patients').all().length).toBe(3);
-    expect(db.collection('doctors').all()).toHaveLength(1);
-    expect(db.collection('roles').all()).toHaveLength(5);
+    expect(db.collection<Patient>('patients').all().length).toBe(4);
+    expect(db.collection('doctors').all()).toHaveLength(2);
+    expect(db.collection('roles').all()).toHaveLength(3);
+    expect(db.collection('dossiers').all()).toHaveLength(4);
+    expect(db.collection('appointments').all()).toHaveLength(4);
+    expect(db.collection('chartEntries').all()).toHaveLength(5);
   });
 
   it('persists writes and returns clones', () => {

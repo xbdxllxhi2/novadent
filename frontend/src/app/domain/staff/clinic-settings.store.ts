@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { NotifyService } from '../../core/notify/notify.service';
 import { StaffBackend } from './staff-backend';
-import type { ClinicHours, ClinicSettings } from './staff.model';
+import type { ClinicSettings } from './staff.model';
 
 @Injectable({ providedIn: 'root' })
 export class ClinicSettingsStore {
@@ -11,7 +11,6 @@ export class ClinicSettingsStore {
   readonly settings = signal<ClinicSettings | null>(null);
   readonly saving = signal(false);
 
-  readonly hours = computed<ClinicHours | null>(() => this.settings()?.hours ?? null);
   readonly clinicName = computed(() => this.settings()?.name ?? 'Novadent');
 
   load(): void {

@@ -1,0 +1,152 @@
+<p-table
+  [value]="consultations()"
+  dataKey="id"
+  [loading]="loading()"
+  [paginator]="consultations().length > 25"
+  [rows]="25"
+  [rowHover]="true"
+  styleClass="text-ui"
+  [tableStyle]="{ 'min-width': showPatient() ? '1040px' : '980px' }"
+>
+  <ng-template #header>
+    <tr>
+      <th class="w-[120px]">{{ 'common.date' | transloco }}</th>
+      @if (showPatient()) {
+        <th>{{ 'common.patient' | transloco }}</th>
+      }
+      @if (showDoctor()) {
+        <th>{{ (showPatient() ? 'visit.doctorAndReason' : 'common.doctor') | transloco }}</th>
+      }
+      @if (canReadClinical() && !showPatient()) {
+        <th class="w-[140px]">{{ 'visit.dossier' | transloco }}</th>
+      }
+      @if (!showPatient()) {
+        <th>{{ 'visit.reason' | transloco }}</th>
+      }
+      <th class="w-[110px]">{{ 'common.status' | transloco }}</th>
+      <th class="w-[110px] text-end">{{ 'payment.total' | transloco }}</th>
+      <th class="w-[110px] text-end">{{ 'reception.paidLabel' | transloco }}</th>
+      <th class="w-[110px] text-end">{{ 'payment.balanceShort' | transloco }}</th>
+      @if (!showPatient()) {
+        <th class="w-[120px]"></th>
+      }
+      @if (canCollect()) {
+        <th class="w-[130px]"></th>
+      }
+      @if (!canCollect()) {
+        <th class="w-[48px]"></th>
+      }
+    </tr>
+  </ng-template>
+  <ng-template #body let-c>
+    <tr class="cursor-pointer" (click)="open.emit(c)" (keydown.enter)="open.emit(c)" tabindex="0">
+      <td class="num whitespace-nowrap text-caption text-surface-300">
+        {{ c.arrivedAt | appDate: 'short' }}
+        <span class="block text-meta text-surface-400">{{ c.arrivedAt | appDate: 'time' }}</span>
+      </td>
+      @if (showPatient()) {
+        <td class="whitespace-nowrap">
+          @if (patients.get(c.patientId); as p) {
+            <app-patient-name [patient]="p" [compact]="true" />
+            <span class="block text-meta text-surface-400" dir="ltr">{{ p.phone | phone }}</span>
+          }
+        </td>
+      }
+      @if (showDoctor()) {
+        <td class="whitespace-nowrap text-caption text-surface-300">
+          @if (staff.doctor(c.doctorId); as d) {
+            <span>{{ d.nameLatin }}</span>
+          }
+          @if (showPatient()) {
+            <span
+              class="block max-w-[220px] truncate text-surface-400"
+              dir="auto"
+              [title]="c.reason"
+              >{{ c.reason || '-' }}</span
+            >
+            @if (canReadClinical() && c.specialty) {
+              <app-specialty-tag class="mt-1 block" [specialty]="c.specialty" />
+            }
+          }
+        </td>
+      }
+      @if (canReadClinical() && !showPatient()) {
+        <td>
+          @if (c.specialty) {
+            <app-specialty-tag [specialty]="c.specialty" />
+          }
+        </td>
+      }
+      @if (!showPatient()) {
+        <td class="min-w-[180px] text-caption text-surface-100" dir="auto">
+          {{ c.reason || '-' }}
+        </td>
+      }
+      <td>
+        <app-status-tag [tone]="statusTone(c.status)">{{
+          'consultStatus.' + c.status | transloco
+        }}</app-status-tag>
+      </td>
+      @if (hasAmount(c)) {
+        <td class="num text-end text-surface-100">{{ totalOf(c) | money }}</td>
+        <td class="num text-end text-surface-300">{{ c.paid | money }}</td>
+        <td
+          class="num text-end"
+          [class.text-danger]="balanceOf(c) > 0"
+          [class.text-surface-300]="balanceOf(c) === 0"
+        >
+          {{ balanceOf(c) | money }}
+          @if (showPatient()) {
+            <app-status-tag class="mt-1 block" [tone]="payTone(c)">{{
+              'payState.' + payState(c) | transloco
+            }}</app-status-tag>
+          }
+        </td>
+        @if (!showPatient()) {
+          <td>
+            <app-status-tag [tone]="payTone(c)">{{
+              'payState.' + payState(c) | transloco
+            }}</app-status-tag>
+          </td>
+        }
+      } @else {
+        <td class="text-end text-caption text-surface-400">-</td>
+        <td class="text-end text-caption text-surface-400">-</td>
+        <td class="text-end text-caption text-surface-400">-</td>
+        <td [hidden]="showPatient()">
+          <app-status-tag tone="neutral">{{ 'payState.unset' | transloco }}</app-status-tag>
+        </td>
+      }
+      @if (canCollect()) {
+        <td class="text-end" (click)="$event.stopPropagation()">
+          @if (c.status !== 'cancelled' && balanceOf(c) > 0) {
+            <p-button
+              [label]="'reception.collect' | transloco"
+              icon="pi pi-money-bill"
+              size="small"
+              (onClick)="collect.emit(c)"
+            />
+          }
+        </td>
+      }
+      @if (!canCollect()) {
+        <td class="text-end">
+          <p-button
+            icon="pi pi-arrow-right"
+            size="small"
+            [text]="true"
+            severity="secondary"
+            [ariaLabel]="'myDay.open' | transloco"
+          />
+        </td>
+      }
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="12" class="py-4 text-center text-caption text-surface-400">
+        {{ 'patients.noHistory' | transloco }}
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

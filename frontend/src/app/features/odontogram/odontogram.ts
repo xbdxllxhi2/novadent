@@ -1,4 +1,4 @@
-import { Component, computed, input, model, output } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { isToothAbsent } from '../../domain/clinical/chart-derivation';
 import { archTeeth, surfaceLabel } from '../../domain/clinical/fdi';
@@ -7,7 +7,6 @@ import type {
   Dentition,
   Surface,
   SurfaceState,
-  ToothState,
 } from '../../domain/clinical/tooth.model';
 import { CELL, TOOTH, cellCenter, zonePaths } from './tooth-geometry';
 
@@ -60,8 +59,8 @@ const GLYPHS: Partial<Record<string, string>> = {
 
 /**
  * FDI odontogram as inline SVG. Patient's right is on the viewer's left; the host forces LTR so
- * the chart never mirrors under Arabic. Click a zone to select it, shift+click to add zones of
- * the same tooth, click the number to select the whole tooth.
+ * the chart never mirrors under Arabic. Clicking zones of one tooth adds or
+ * removes them, another tooth starts over, the number selects the whole tooth.
  */
 @Component({
   selector: 'app-odontogram',
@@ -75,7 +74,6 @@ export class Odontogram {
   readonly dentition = input<Dentition>('permanent');
   readonly readonly = input(false);
   readonly selection = model<ToothSelection | null>(null);
-  readonly surfaceClick = output<{ fdi: number; surface: Surface }>();
 
   protected readonly viewBox = `0 0 ${WIDTH} ${HEIGHT}`;
   protected readonly midX = MARGIN_X + CELL * 8;
@@ -117,9 +115,9 @@ export class Odontogram {
             whole &&
             !absent &&
             !['implant', 'crown', 'root-canal', 'extraction-planned', 'missing'].includes(
-              whole.condition ?? '',
+              whole.condition,
             )
-              ? (GLYPHS[whole.condition ?? ''] ?? null)
+              ? (GLYPHS[whole.condition] ?? null)
               : null,
           selected: toothSelected,
         };
@@ -135,23 +133,14 @@ export class Odontogram {
     if (this.readonly()) return;
     event.stopPropagation();
     const current = this.selection();
-    if (event.shiftKey && current && current.fdi === fdi) {
-      const has = current.surfaces.includes(surface);
-      const surfaces = has
-        ? current.surfaces.filter((s) => s !== surface)
-        : [...current.surfaces, surface];
-      this.selection.set(surfaces.length ? { fdi, surfaces } : null);
-    } else if (
-      current &&
-      current.fdi === fdi &&
-      current.surfaces.length === 1 &&
-      current.surfaces[0] === surface
-    ) {
-      this.selection.set(null);
-    } else {
+    if (current?.fdi !== fdi) {
       this.selection.set({ fdi, surfaces: [surface] });
+      return;
     }
-    this.surfaceClick.emit({ fdi, surface });
+    const surfaces = current.surfaces.includes(surface)
+      ? current.surfaces.filter((s) => s !== surface)
+      : [...current.surfaces, surface];
+    this.selection.set(surfaces.length ? { fdi, surfaces } : null);
   }
 
   protected onToothClick(event: MouseEvent, fdi: number): void {
@@ -173,8 +162,4 @@ function zoneClass(state: SurfaceState | undefined): string {
   const condition =
     state.condition === 'caries' ? 'caries' : state.condition === 'fracture' ? 'fracture' : '';
   return `zone status-${state.status} ${condition}`.trim();
-}
-
-export function toothStateOf(chart: ChartState, fdi: number): ToothState | undefined {
-  return chart.get(fdi);
 }

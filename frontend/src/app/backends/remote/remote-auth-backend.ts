@@ -13,6 +13,9 @@ export class RemoteAuthBackend extends AuthBackend {
   login(): Observable<AuthSession> {
     return notImplemented('AuthBackend.login');
   }
+  loginWithPassword(): Observable<AuthSession> {
+    return notImplemented('AuthBackend.loginWithPassword');
+  }
   restore(): Observable<AuthSession | null> {
     return notImplemented('AuthBackend.restore');
   }

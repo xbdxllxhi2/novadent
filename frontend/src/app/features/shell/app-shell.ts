@@ -8,7 +8,7 @@ import { Topbar } from './topbar';
 
 /**
  * Persistent frame: sidebar + topbar mounted once above the routed pages so navigation never
- * remounts them. Loads the reference data every page needs (doctors, chairs, clinic settings).
+ * remounts them. Loads the reference data every page needs (doctors, clinic settings).
  */
 @Component({
   selector: 'app-shell',
