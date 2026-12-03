@@ -70,7 +70,7 @@ Arabic script. Roles are named bundles of permissions; code checks permissions, 
 `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`. `environment.ts` reads `window.__APP_CONFIG__.backend`
 and selects the mock adapters when it is `mock`; the dev server uses
 `environment.development.ts` instead. There is no demo content:
-the seed is the three accounts (`ahmed` Owner and doctor, `fatimetou` doctor, `mariem` reception), their
+the seed is two accounts (`docteur`, Owner and doctor; `secretaire`, reception), the built-in
 roles and the consultation fee. Only password hashes are in `seed.ts`; never commit a password.
 Changing `SEED_VERSION` erases everything entered in each browser, patients included.
 

@@ -19,8 +19,8 @@ npm start
 ```
 
 Open http://localhost:4200. The development build uses in-browser mock backends persisted in
-`localStorage`, so no API, database, or identity provider is needed. It starts with three
-accounts (`ahmed`, `fatimetou`, `mariem`) and no patient; an admin manages accounts and passwords in Settings.
+`localStorage`, so no API, database, or identity provider is needed. It starts with two
+accounts (`docteur`, `secretaire`) and no patient; an admin manages accounts and passwords in Settings.
 
 ## Build and deploy
 

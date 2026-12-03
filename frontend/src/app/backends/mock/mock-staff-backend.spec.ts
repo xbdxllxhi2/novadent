@@ -24,7 +24,7 @@ describe('accounts and roles', () => {
     await signInAsOwner();
   });
 
-  const signInAsOwner = () => firstValueFrom(auth.login('ahmed', 'motdepasse0'));
+  const signInAsOwner = () => firstValueFrom(auth.login('docteur', 'motdepasse0'));
 
   const save = (user: UserInput, password: string | null, doctor: DoctorProfile | null = null) =>
     firstValueFrom(staff.saveUser(user, password, doctor));
@@ -63,7 +63,7 @@ describe('accounts and roles', () => {
       code: 'weakPassword',
     });
     await expect(
-      save({ ...USER, username: 'mariem', roleId }, 'motdepasse1'),
+      save({ ...USER, username: 'secretaire', roleId }, 'motdepasse1'),
     ).rejects.toMatchObject({ code: 'usernameTaken' });
     const me = TestBed.inject(MockDb)
       .collection<StaffUser>('staffUsers')
@@ -160,7 +160,7 @@ describe('accounts and roles', () => {
       .collection<StaffUser>('staffUsers')
       .require(SEED_IDS.users.owner);
     const saved = await save(me, null, null);
-    expect(saved.doctorId).toBe(SEED_IDS.doctors.ahmed);
+    expect(saved.doctorId).toBe(SEED_IDS.doctors.owner);
     expect(doctorOf(saved)?.active).toBe(false);
   });
 
