@@ -17,6 +17,19 @@
 <div class="flex flex-wrap items-end justify-between gap-3 pb-4">
   <div class="min-w-0">
     <div class="flex flex-wrap items-center gap-2">
+      @if (crumbs().length) {
+        <p-button
+          icon="pi pi-arrow-left"
+          [rounded]="true"
+          [text]="true"
+          severity="secondary"
+          styleClass="-ms-2"
+          [ariaLabel]="'common.back' | transloco"
+          [pTooltip]="'common.back' | transloco"
+          tooltipPosition="bottom"
+          (onClick)="back()"
+        />
+      }
       <h1 class="truncate text-[22px] font-semibold leading-tight text-surface-100">
         {{ title() }}
       </h1>
