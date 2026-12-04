@@ -1,0 +1,38 @@
+image:
+  repository: ghcr.io/xbdxllxhi2/novadent/api
+  # REQUIRED. No default, and 'latest' is refused: pin the sha-<short> the publish workflow prints.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# REQUIRED. A Secret in the same namespace with NOVADENT_JWT_SECRET (32+ characters) and,
+# for the very first start only, NOVADENT_FIRST_PASSWORD (creates `docteur` and `secretaire`).
+existingSecret: ""
+
+# The proxy whose X-Forwarded-For is believed (the ingress controller's address as the pod sees
+# it). Wrong or empty, every visitor looks like the proxy and shares one sign-in throttle.
+forwardedAllowIps: "127.0.0.1"
+
+persistence:
+  # SQLite and the documents. The database is ONE file: never two pods on it, hence Recreate.
+  size: 5Gi
+  storageClass: ""
+
+service:
+  port: 8000
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 192Mi
+  limits:
+    cpu: 500m
+    memory: 384Mi
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -24,8 +24,14 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+# The map of every route is for development: the image turns it off (NOVADENT_API_DOCS=false).
+_docs = get_settings().api_docs
 app = FastAPI(
-    title="Novadent", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json"
+    title="Novadent",
+    lifespan=lifespan,
+    docs_url="/api/docs" if _docs else None,
+    redoc_url=None,
+    openapi_url="/api/openapi.json" if _docs else None,
 )
 errors.install(app)
 

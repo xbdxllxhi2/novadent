@@ -1,6 +1,6 @@
 name: Publish chart
 
-# Lints and renders the chart on every change; publishes it to GHCR as an OCI artifact on main.
+# Lints and renders the charts on every change; publishes them to GHCR as OCI artifacts on main.
 # Chart.yaml `version` is bumped by hand when templates change: a published version is
 # immutable and re-publishing it fails the job. `appVersion` is stamped from
 # frontend/package.json at package time (informational only; image.tag has no default and is
@@ -46,6 +46,17 @@ jobs:
           echo "$rendered" | grep -nE 'localhost|127\.0\.0\.1' && { echo "localhost leaked"; exit 1; }
           echo "$rendered" | grep -n ':latest' && { echo ":latest leaked"; exit 1; }
           echo "$rendered" | grep -q 'BACKEND_MODE' || { echo "BACKEND_MODE missing"; exit 1; }
+
+          # The API chart: an image tag and the secret are required; one pod, never two.
+          api=charts/novadent-api
+          helm lint "$api" -f "$api/ci/test-values.yaml"
+          out=$(helm template t "$api" -f "$api/ci/test-values.yaml" --set image.tag="" 2>&1 || true)
+          echo "$out" | grep -q "image.tag is required" || { echo "api missing-tag guard broken"; exit 1; }
+          out=$(helm template t "$api" --set image.tag=x 2>&1 || true)
+          echo "$out" | grep -q "existingSecret is required" || { echo "api secret guard broken"; exit 1; }
+          rendered=$(helm template t "$api" -f "$api/ci/test-values.yaml")
+          echo "$rendered" | grep -q "type: Recreate" || { echo "api must never run two pods"; exit 1; }
+          echo "$rendered" | grep -q "helm.sh/resource-policy: keep" || { echo "api volume must be kept"; exit 1; }
           echo "All assertions passed."
 
   publish:
@@ -70,17 +81,19 @@ jobs:
         run: |
           set -euo pipefail
           repo="oci://ghcr.io/${GITHUB_REPOSITORY,,}/charts"
-          dir=charts/novadent-frontend
-          version="$(sed -n 's/^version: \(.*\)/\1/p' "$dir/Chart.yaml" | head -1)"
-          # A published version is immutable. Re-running the workflow (or pushing a change that
-          # did not bump the version) is therefore a no-op with a visible warning, not a failure:
-          # the templates that are live are the ones that were published under this version.
-          if helm show chart "$repo/novadent-frontend" --version "$version" > /dev/null 2>&1; then
-            echo "::warning::novadent-frontend $version is already published; skipping. Bump 'version' in $dir/Chart.yaml to publish template changes."
-            exit 0
-          fi
           app_version="$(jq -r '.version // ""' frontend/package.json)"
           mkdir -p dist
-          helm package "$dir" ${app_version:+--app-version "$app_version"} -d dist > /dev/null
-          helm push "dist/novadent-frontend-$version.tgz" "$repo"
-          echo "Published novadent-frontend $version (appVersion ${app_version:-<none>})"
+          for chart in novadent-frontend novadent-api; do
+            dir=charts/$chart
+            version="$(sed -n 's/^version: \(.*\)/\1/p' "$dir/Chart.yaml" | head -1)"
+            # A published version is immutable. Re-running the workflow (or pushing a change that
+            # did not bump the version) is therefore a no-op with a visible warning, not a failure:
+            # the templates that are live are the ones that were published under this version.
+            if helm show chart "$repo/$chart" --version "$version" > /dev/null 2>&1; then
+              echo "::warning::$chart $version is already published; skipping. Bump 'version' in $dir/Chart.yaml to publish template changes."
+              continue
+            fi
+            helm package "$dir" ${app_version:+--app-version "$app_version"} -d dist > /dev/null
+            helm push "dist/$chart-$version.tgz" "$repo"
+            echo "Published $chart $version (appVersion ${app_version:-<none>})"
+          done

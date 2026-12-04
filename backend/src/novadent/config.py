@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     secure_cookie: bool = True
     session_length: timedelta = timedelta(hours=12)
     first_password: SecretStr | None = None
+    api_docs: bool = True
 
 
 @lru_cache
