@@ -43,9 +43,9 @@ spec:
               value: {{ $backend | quote }}
             {{- if eq $backend "remote" }}
             - name: API_BASE_URL
-              value: {{ required "config.apiBaseUrl is required in remote mode: the browser-facing API URL; unset, the SPA silently falls back to its compiled localhost default" .Values.config.apiBaseUrl | quote }}
+              value: {{ required "config.apiBaseUrl is required in remote mode: the API as the browser reaches it, `/api` when it shares the page's address" .Values.config.apiBaseUrl | quote }}
             - name: KEYCLOAK_ISSUER
-              value: {{ required "config.keycloakIssuer is required in remote mode (e.g. https://auth.example.com/realms/novadent)" .Values.config.keycloakIssuer | quote }}
+              value: {{ .Values.config.keycloakIssuer | quote }}
             {{- else }}
             - name: API_BASE_URL
               value: {{ .Values.config.apiBaseUrl | quote }}

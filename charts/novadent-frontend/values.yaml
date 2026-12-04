@@ -13,12 +13,13 @@ fullnameOverride: ""
 replicaCount: 1
 
 config:
-  # 'mock' serves the demo on the in-browser adapters (localStorage + IndexedDB per browser),
-  # no API or Keycloak needed. 'remote' requires apiBaseUrl and keycloakIssuer.
+  # 'mock' serves the demo on the in-browser adapters (localStorage + IndexedDB per browser).
+  # 'remote' uses the Novadent API, which signs people in itself: it requires apiBaseUrl.
   backend: mock
-  # What the BROWSER calls (public hostname of the API), not an in-cluster service name.
+  # What the BROWSER calls. `/api` when the ingress routes it to the API on the page's own
+  # address, which the API's session cookie requires.
   apiBaseUrl: ""
-  # Keycloak issuer URL, e.g. https://auth.example.com/realms/novadent
+  # Unused: sign-in is the API's. Kept so existing values files stay valid.
   keycloakIssuer: ""
   keycloakClientId: novadent-frontend
 
@@ -49,8 +50,8 @@ tolerations: []
 affinity: {}
 
 networkPolicy:
-  # Only ingress from the ingress controller matters; the browser talks to the API directly,
-  # never through this pod. Raw lists, environment-owned.
+  # Only ingress from the ingress controller matters; the browser reaches the API through the
+  # ingress, never through this pod. Raw lists, environment-owned.
   enabled: false
   ingress: []
   egress: []

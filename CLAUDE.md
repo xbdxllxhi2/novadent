@@ -58,14 +58,19 @@ Arabic script. Roles are named bundles of permissions; code checks permissions, 
 
 - `frontend/` : Angular 21 app, on the mock backends or on the API (`environment.backend`).
   Also holds the `Dockerfile`, `nginx.conf`, `security-headers.inc` and `runtime-config.sh`.
-- `charts/novadent-frontend/` : Helm chart (image tag required, `config.backend` mock|remote).
-- `.github/workflows/` : `tests.yml` (format, vitest, build), `publish-image.yml` (GHCR image
-  `sha-<short>` on main), `publish-chart.yml` (OCI chart on `charts/**` changes; bump `version`).
+- `charts/novadent-frontend/` : Helm chart (image tag required, `config.backend` mock|remote; remote needs only
+  `apiBaseUrl`, `/api`). `charts/novadent-api/` : one pod, `Recreate`, SQLite and documents on a kept PVC at `/data`,
+  secrets from `existingSecret`.
+- `.github/workflows/` : `tests.yml` (format, vitest, build; API tests on SQLite and Postgres), `publish-image.yml`
+  (frontend image `sha-<short>` on main), `publish-api-image.yml` (API image; on pull requests it is built and
+  smoke-tested, not pushed), `publish-chart.yml` (both OCI charts on `charts/**` changes; bump `version`).
 - `backend/` : FastAPI + SQLAlchemy 2 + Alembic API (Python 3.12, uv), SQLite today and Postgres later; see its
-  README. Chosen by the user over the earlier Spring Boot plan. Not deployed yet. `desktop/` : Tauri 2 shell (later).
+  README. Chosen by the user over the earlier Spring Boot plan. `backend/Dockerfile`: runs the migrations, then
+  uvicorn behind the ingress (`FORWARDED_ALLOW_IPS`), API docs off. `desktop/` : Tauri 2 shell (later).
 - Deployment lives in the separate ArgoCD repo `D:\projects\ai assistant project\ai-deploy`
-  (`envs/dev/applications/stacks/novadent`, `envs/dev/values/novadent-frontend.yaml`,
-  namespace `dev-novadent`, host `novadent.ould-abdellahi.com`).
+  (`envs/dev/applications/stacks/novadent`, `envs/dev/values/novadent-{frontend,api}.yaml`, namespace `dev-novadent`,
+  host `novadent.ould-abdellahi.com`, `/api` routed to the API by `envs/dev/manifests/ingress/dev-novadent.yaml`).
+  Secrets are sealed on the VPS only (`envs/dev/sealed/`).
 
 ## Runtime configuration
 
