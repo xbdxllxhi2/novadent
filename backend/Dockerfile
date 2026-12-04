@@ -35,7 +35,8 @@ COPY migrations ./migrations
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     NOVADENT_DATABASE_URL=sqlite:////data/novadent.db \
-    NOVADENT_FILES_DIR=/data/files \n    NOVADENT_API_DOCS=false
+    NOVADENT_FILES_DIR=/data/files \
+    NOVADENT_API_DOCS=false
 
 USER 10001
 EXPOSE 8000
