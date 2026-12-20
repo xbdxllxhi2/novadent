@@ -5,7 +5,7 @@
   [paginator]="consultations().length > 25"
   [rows]="25"
   [rowHover]="true"
-  styleClass="text-ui"
+  styleClass="text-ui table-stack table-stack-wide"
   [tableStyle]="{ 'min-width': showPatient() ? '1040px' : '980px' }"
 >
   <ng-template #header>
@@ -40,12 +40,15 @@
   </ng-template>
   <ng-template #body let-c>
     <tr class="cursor-pointer" (click)="open.emit(c)" (keydown.enter)="open.emit(c)" tabindex="0">
-      <td class="num whitespace-nowrap text-caption text-surface-300">
+      <td
+        class="num whitespace-nowrap text-caption text-surface-300"
+        [attr.data-label]="'common.date' | transloco"
+      >
         {{ c.arrivedAt | appDate: 'short' }}
         <span class="block text-meta text-surface-400">{{ c.arrivedAt | appDate: 'time' }}</span>
       </td>
       @if (showPatient()) {
-        <td class="whitespace-nowrap">
+        <td class="whitespace-nowrap" [attr.data-label]="'common.patient' | transloco">
           @if (patients.get(c.patientId); as p) {
             <app-patient-name [patient]="p" [compact]="true" />
             <span class="block text-meta text-surface-400" dir="ltr">{{ p.phone | phone }}</span>
@@ -53,7 +56,12 @@
         </td>
       }
       @if (showDoctor()) {
-        <td class="whitespace-nowrap text-caption text-surface-300">
+        <td
+          class="whitespace-nowrap text-caption text-surface-300"
+          [attr.data-label]="
+            (showPatient() ? 'visit.doctorAndReason' : 'common.doctor') | transloco
+          "
+        >
           @if (staff.doctor(c.doctorId); as d) {
             <span>{{ d.nameLatin }}</span>
           }
@@ -71,26 +79,37 @@
         </td>
       }
       @if (canReadClinical() && !showPatient()) {
-        <td>
+        <td [attr.data-label]="'visit.dossier' | transloco">
           @if (c.specialty) {
             <app-specialty-tag [specialty]="c.specialty" />
           }
         </td>
       }
       @if (!showPatient()) {
-        <td class="min-w-[180px] text-caption text-surface-100" dir="auto">
-          {{ c.reason || '-' }}
+        <td
+          class="min-w-[180px] text-caption text-surface-100"
+          [attr.data-label]="'visit.reason' | transloco"
+        >
+          <span dir="auto">{{ c.reason || '-' }}</span>
         </td>
       }
-      <td>
+      <td [attr.data-label]="'common.status' | transloco">
         <app-status-tag [tone]="statusTone(c.status)">{{
           'consultStatus.' + c.status | transloco
         }}</app-status-tag>
       </td>
       @if (hasAmount(c)) {
-        <td class="num text-end text-surface-100">{{ totalOf(c) | money }}</td>
-        <td class="num text-end text-surface-300">{{ c.paid | money }}</td>
+        <td class="num text-end text-surface-100" [attr.data-label]="'payment.total' | transloco">
+          {{ totalOf(c) | money }}
+        </td>
         <td
+          class="num text-end text-surface-300"
+          [attr.data-label]="'reception.paidLabel' | transloco"
+        >
+          {{ c.paid | money }}
+        </td>
+        <td
+          [attr.data-label]="'payment.balanceShort' | transloco"
           class="num text-end"
           [class.text-danger]="balanceOf(c) > 0"
           [class.text-surface-300]="balanceOf(c) === 0"
@@ -103,17 +122,33 @@
           }
         </td>
         @if (!showPatient()) {
-          <td>
+          <!-- No column header: in a card it sits under the amounts, without a label. -->
+          <td data-label="">
             <app-status-tag [tone]="payTone(c)">{{
               'payState.' + payState(c) | transloco
             }}</app-status-tag>
           </td>
         }
       } @else {
-        <td class="text-end text-caption text-surface-400">-</td>
-        <td class="text-end text-caption text-surface-400">-</td>
-        <td class="text-end text-caption text-surface-400">-</td>
-        <td [hidden]="showPatient()">
+        <td
+          class="text-end text-caption text-surface-400"
+          [attr.data-label]="'payment.total' | transloco"
+        >
+          -
+        </td>
+        <td
+          class="text-end text-caption text-surface-400"
+          [attr.data-label]="'reception.paidLabel' | transloco"
+        >
+          -
+        </td>
+        <td
+          class="text-end text-caption text-surface-400"
+          [attr.data-label]="'payment.balanceShort' | transloco"
+        >
+          -
+        </td>
+        <td data-label="" [hidden]="showPatient()">
           <app-status-tag tone="neutral">{{ 'payState.unset' | transloco }}</app-status-tag>
         </td>
       }

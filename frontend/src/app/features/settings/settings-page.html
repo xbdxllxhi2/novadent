@@ -1,7 +1,7 @@
 <app-page-header [title]="'settings.title' | transloco" />
 
 <div class="grid gap-4 lg:grid-cols-[220px_1fr]">
-  <nav class="flex flex-row gap-1 overflow-x-auto lg:flex-col" aria-label="Settings">
+  <nav class="flex flex-row flex-wrap gap-1 lg:flex-col" aria-label="Settings">
     @for (link of links(); track link.path) {
       <a
         [routerLink]="link.path"

@@ -10,6 +10,14 @@
 <div class="min-w-0 flex-1">
   @if (canSearch()) {
     <app-patient-search class="hidden max-w-xl md:flex" (picked)="open($event)" />
+    <!-- On a phone the search box has no room: the Patients page holds the same search. -->
+    <a
+      routerLink="/patients"
+      class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-surface-400 hover:bg-surface-800 hover:text-surface-100 md:hidden"
+      [attr.aria-label]="'patients.title' | transloco"
+    >
+      <i class="pi pi-search"></i>
+    </a>
   }
 </div>
 

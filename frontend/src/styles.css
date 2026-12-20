@@ -16,6 +16,17 @@
 @theme {
   --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', system-ui, sans-serif;
 
+  /* The clinic's logo (shared/ui/clinic-logo, public/logo.svg): its own colours and type, drawn on
+     white in both schemes, so none of these is overridden under .dark. Nothing else uses them. */
+  --font-logo: 'Montserrat', Arial, sans-serif;
+  --font-logo-arabic: 'Cairo', Arial, sans-serif;
+  --font-logo-text: 'Open Sans', Arial, sans-serif;
+  --color-logo-navy: #143a8c;
+  --color-logo-blue: #1f5fc4;
+  --color-logo-cyan: #1dabcb;
+  --color-logo-swash: #22b4c9;
+  --color-logo-ground: #ffffff;
+
   --animate-fade-in-up: fade-in-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   /* Status aliases: reserved for state, never decoration. Pair with an icon or label. */
@@ -93,6 +104,129 @@ app-root {
 /* Numbers that must align in columns: amounts, times, file numbers. */
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+/* Tables that do not fit: each row becomes a card, each cell a line with its column's label, then its
+   values stacked in a second column, like a dl. It goes by the room the table has (a container
+   query), so a phone, a tablet and a narrow column all get it. A table opts in with
+   styleClass="table-stack" (cards below 640px) or "table-stack table-stack-wide" (below 800px, for
+   tables of many columns), and a data-label on every cell under a column header. */
+.table-stack {
+  container: table-stack / inline-size;
+}
+@container table-stack (max-width: 639.98px) {
+  .table-stack table,
+  .table-stack tbody {
+    display: block;
+    min-width: 0 !important;
+  }
+  .table-stack thead {
+    display: none;
+  }
+  .table-stack tbody tr {
+    display: block;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--p-surface-700);
+  }
+  .table-stack tbody td {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    min-width: 0 !important;
+    padding-block: 0.3rem !important;
+    padding-inline: 0.875rem !important;
+    border: 0 !important;
+    white-space: normal;
+    text-align: start;
+  }
+  .table-stack tbody td[data-label] {
+    min-height: 2rem;
+    padding-inline-start: 9.5rem !important;
+  }
+  .table-stack tbody td[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    inset-inline-start: 0.875rem;
+    top: 0.45rem;
+    max-width: 8.25rem;
+    color: var(--p-text-muted-color);
+    font-size: var(--text-meta);
+    text-align: start;
+  }
+  .table-stack tbody td:not([data-label]) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  .table-stack tbody td[colspan] {
+    justify-content: center;
+  }
+  /* A name cut short in a column has room to wrap in a card. */
+  .table-stack tbody td :is(.truncate, .whitespace-nowrap) {
+    white-space: normal;
+  }
+  .table-stack tbody td:empty,
+  .table-stack tbody td[hidden] {
+    display: none;
+  }
+}
+@container table-stack (max-width: 799.98px) {
+  .table-stack-wide table,
+  .table-stack-wide tbody {
+    display: block;
+    min-width: 0 !important;
+  }
+  .table-stack-wide thead {
+    display: none;
+  }
+  .table-stack-wide tbody tr {
+    display: block;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--p-surface-700);
+  }
+  .table-stack-wide tbody td {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    min-width: 0 !important;
+    padding-block: 0.3rem !important;
+    padding-inline: 0.875rem !important;
+    border: 0 !important;
+    white-space: normal;
+    text-align: start;
+  }
+  .table-stack-wide tbody td[data-label] {
+    min-height: 2rem;
+    padding-inline-start: 9.5rem !important;
+  }
+  .table-stack-wide tbody td[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    inset-inline-start: 0.875rem;
+    top: 0.45rem;
+    max-width: 8.25rem;
+    color: var(--p-text-muted-color);
+    font-size: var(--text-meta);
+    text-align: start;
+  }
+  .table-stack-wide tbody td:not([data-label]) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  .table-stack-wide tbody td[colspan] {
+    justify-content: center;
+  }
+  /* A name cut short in a column has room to wrap in a card. */
+  .table-stack-wide tbody td :is(.truncate, .whitespace-nowrap) {
+    white-space: normal;
+  }
+  .table-stack-wide tbody td:empty,
+  .table-stack-wide tbody td[hidden] {
+    display: none;
+  }
 }
 
 /* With pTextarea [autoResize]: grows with its text up to three lines, then scrolls. The inline

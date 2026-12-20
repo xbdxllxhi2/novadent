@@ -1,7 +1,7 @@
 import { Component, computed, inject, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { MenuItem } from 'primeng/api';
 import { Avatar } from 'primeng/avatar';
@@ -17,7 +17,16 @@ const LANG_LABELS: Record<AppLang, string> = { fr: 'Français', ar: 'العرب�
 
 @Component({
   selector: 'app-topbar',
-  imports: [FormsModule, TranslocoModule, Avatar, Menu, Select, ThemeToggle, PatientSearch],
+  imports: [
+    FormsModule,
+    RouterLink,
+    TranslocoModule,
+    Avatar,
+    Menu,
+    Select,
+    ThemeToggle,
+    PatientSearch,
+  ],
   templateUrl: './topbar.html',
   host: {
     class:

@@ -49,7 +49,7 @@
       [loading]="store.searching()"
       [rowHover]="true"
       dataKey="id"
-      styleClass="text-ui"
+      styleClass="text-ui table-stack"
       [tableStyle]="{ 'min-width': '640px' }"
     >
       <ng-template #header>
@@ -65,9 +65,14 @@
       </ng-template>
       <ng-template #body let-p>
         <tr class="cursor-pointer" (click)="open(p)" (keydown.enter)="open(p)" tabindex="0">
-          <td class="num text-caption text-surface-300">{{ p.fileNumber }}</td>
-          <td>
-            <div class="flex items-center gap-2">
+          <td
+            class="num whitespace-nowrap text-caption text-surface-300"
+            [attr.data-label]="'patients.fileNumber' | transloco"
+          >
+            {{ p.fileNumber }}
+          </td>
+          <td [attr.data-label]="'common.name' | transloco">
+            <div class="flex flex-wrap items-center justify-end gap-2 sm:justify-start">
               <app-patient-name [patient]="p" />
               @if (p.archived) {
                 <app-status-tag tone="neutral">{{
@@ -76,8 +81,13 @@
               }
             </div>
           </td>
-          <td class="num text-caption text-surface-300" dir="ltr">{{ p.phone | phone }}</td>
-          <td class="text-caption text-surface-300">
+          <td
+            class="num text-caption text-surface-300"
+            [attr.data-label]="'patients.phone' | transloco"
+          >
+            <span dir="ltr">{{ p.phone | phone }}</span>
+          </td>
+          <td [attr.data-label]="'patients.age' | transloco" class="text-caption text-surface-300">
             @if (age(p.birthDate); as a) {
               {{ a }} {{ 'common.years' | transloco }}
             }
@@ -86,7 +96,9 @@
             }}</span>
           </td>
           @if (canReadClinical()) {
-            <td><app-medical-alerts [alerts]="p.alerts" /></td>
+            <td [attr.data-label]="'patients.alerts' | transloco">
+              <app-medical-alerts [alerts]="p.alerts" />
+            </td>
           }
         </tr>
       </ng-template>

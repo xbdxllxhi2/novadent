@@ -1,76 +1,66 @@
-<div class="w-full max-w-2xl animate-fade-in-up">
-  <div class="mb-6 flex items-center justify-between gap-4">
-    <div class="flex items-center gap-3">
-      <span
-        class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-contrast"
-      >
-        <svg viewBox="0 0 64 64" class="h-7 w-7" aria-hidden="true">
-          <path
-            d="M20 44 V22 l24 22 V22"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </span>
-      <div>
-        <h1 class="text-[24px] font-semibold leading-tight text-surface-100">Novadent</h1>
-        <p class="text-caption text-surface-400">{{ 'auth.tagline' | transloco }}</p>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <p-select
-        [options]="langOptions"
-        optionLabel="label"
-        optionValue="code"
-        [ngModel]="locale.lang()"
-        (onChange)="locale.setLang($event.value)"
-        styleClass="w-[128px]"
-      />
-      <app-theme-toggle />
-    </div>
+<!-- The form on the start side, the clinic's logo on the end side; below desktop width, the form alone. -->
+<section class="flex flex-col px-6 py-6 sm:px-10">
+  <div class="flex items-center justify-end gap-2">
+    <p-select
+      [options]="langOptions"
+      optionLabel="label"
+      optionValue="code"
+      [ngModel]="locale.lang()"
+      (onChange)="locale.setLang($event.value)"
+      [ariaLabel]="'settings.language' | transloco"
+      styleClass="w-[128px]"
+    />
+    <app-theme-toggle />
   </div>
 
-  <form
-    class="mb-4 rounded-2xl border border-surface-700 bg-surface-900 p-5 sm:p-6"
-    (ngSubmit)="submit()"
-  >
-    <h2 class="mb-4 text-ui-lg font-semibold text-surface-100">{{ 'auth.signIn' | transloco }}</h2>
-    <div class="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-      <label class="flex flex-col gap-1 text-caption text-surface-300">
-        {{ 'staff.username' | transloco }}
-        <input
-          pInputText
-          name="username"
-          [ngModel]="username()"
-          (ngModelChange)="username.set($event)"
-          autocomplete="username"
-          autocapitalize="none"
-          dir="ltr"
-          class="w-full"
+  <div class="flex flex-1 items-center justify-center py-10">
+    <form class="w-full max-w-sm animate-fade-in-up" (ngSubmit)="submit()">
+      <h1 class="text-[28px] font-semibold leading-tight text-surface-100">
+        {{ 'auth.signIn' | transloco }}
+      </h1>
+      <p class="mt-1 text-caption text-surface-400">{{ 'auth.tagline' | transloco }}</p>
+
+      <div class="mt-6 flex flex-col gap-4">
+        <label class="flex flex-col gap-1 text-caption text-surface-300">
+          {{ 'staff.username' | transloco }}
+          <input
+            pInputText
+            name="username"
+            [ngModel]="username()"
+            (ngModelChange)="username.set($event)"
+            autocomplete="username"
+            autocapitalize="none"
+            dir="ltr"
+            class="w-full"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-caption text-surface-300">
+          {{ 'auth.password' | transloco }}
+          <p-password
+            name="password"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            [feedback]="false"
+            [toggleMask]="true"
+            autocomplete="current-password"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+          />
+        </label>
+        <p-button
+          type="submit"
+          [label]="'auth.signIn' | transloco"
+          [loading]="auth.loading()"
+          [disabled]="!username().trim() || !password()"
+          styleClass="mt-2 w-full"
         />
-      </label>
-      <label class="flex flex-col gap-1 text-caption text-surface-300">
-        {{ 'auth.password' | transloco }}
-        <p-password
-          name="password"
-          [ngModel]="password()"
-          (ngModelChange)="password.set($event)"
-          [feedback]="false"
-          [toggleMask]="true"
-          autocomplete="current-password"
-          styleClass="w-full"
-          inputStyleClass="w-full"
-        />
-      </label>
-      <p-button
-        type="submit"
-        [label]="'auth.signIn' | transloco"
-        [loading]="auth.loading()"
-        [disabled]="!username().trim() || !password()"
-      />
-    </div>
-  </form>
-</div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section
+  class="hidden items-center justify-center border-s border-surface-700 bg-logo-ground px-6 py-8 text-[7px] lg:flex xl:text-[8px]"
+>
+  <app-clinic-logo />
+</section>
