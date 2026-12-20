@@ -1,7 +1,7 @@
 <p-table
   [value]="appointments()"
   dataKey="id"
-  styleClass="text-ui"
+  styleClass="text-ui table-stack"
   [tableStyle]="{ 'min-width': '500px' }"
 >
   <ng-template #header>
@@ -17,20 +17,34 @@
   </ng-template>
   <ng-template #body let-a>
     <tr>
-      <td class="num whitespace-nowrap text-caption text-surface-100">
+      <td
+        [attr.data-label]="'appointments.date' | transloco"
+        class="num whitespace-nowrap text-caption text-surface-100"
+      >
         {{ a.startsAt | appDate: 'medium' }}
       </td>
-      <td class="num whitespace-nowrap text-caption text-surface-100">
+      <td
+        [attr.data-label]="'appointments.time' | transloco"
+        class="num whitespace-nowrap text-caption text-surface-100"
+      >
         {{ a.startsAt | appDate: 'time' }}
       </td>
-      <td class="text-caption text-surface-300">
+      <td
+        class="text-caption text-surface-300"
+        [attr.data-label]="'appointments.doctor' | transloco"
+      >
         @if (staff.doctor(a.doctorId); as d) {
           <span>{{ d.nameLatin }}</span>
         }
       </td>
-      <td class="text-caption text-surface-100" dir="auto">{{ a.reason || '-' }}</td>
+      <td
+        class="text-caption text-surface-100"
+        [attr.data-label]="'appointments.reason' | transloco"
+      >
+        <span dir="auto">{{ a.reason || '-' }}</span>
+      </td>
       @if (showStatus()) {
-        <td>
+        <td [attr.data-label]="'common.status' | transloco">
           <app-status-tag [tone]="tones[row(a).status]">{{
             'apptStatus.' + a.status | transloco
           }}</app-status-tag>

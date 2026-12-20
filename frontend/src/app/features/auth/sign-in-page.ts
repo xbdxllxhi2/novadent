@@ -8,15 +8,25 @@ import { Select } from 'primeng/select';
 import { AuthStore } from '../../core/auth/auth.store';
 import { APP_LANGS, AppLang, LocaleStore } from '../../core/i18n/locale.store';
 import { ThemeToggle } from '../../core/theme/theme-toggle';
+import { ClinicLogo } from '../../shared/ui/clinic-logo';
 
 const LANG_LABELS: Record<AppLang, string> = { fr: 'Français', ar: 'العربية', en: 'English' };
 
 /** Username and password. */
 @Component({
   selector: 'app-sign-in-page',
-  imports: [FormsModule, TranslocoModule, Button, InputText, Password, Select, ThemeToggle],
+  imports: [
+    FormsModule,
+    TranslocoModule,
+    Button,
+    InputText,
+    Password,
+    Select,
+    ThemeToggle,
+    ClinicLogo,
+  ],
   templateUrl: './sign-in-page.html',
-  host: { class: 'flex min-h-full items-center justify-center bg-surface-950 p-6' },
+  host: { class: 'grid min-h-full bg-surface-950 lg:grid-cols-2' },
 })
 export class SignInPage {
   protected readonly auth = inject(AuthStore);

@@ -10,7 +10,11 @@
       />
     }
   </div>
-  <p-table [value]="staff.users()" styleClass="text-ui" [tableStyle]="{ 'min-width': '720px' }">
+  <p-table
+    [value]="staff.users()"
+    styleClass="text-ui table-stack table-stack-wide"
+    [tableStyle]="{ 'min-width': '720px' }"
+  >
     <ng-template #header>
       <tr>
         <th>{{ 'staff.displayName' | transloco }}</th>
@@ -23,10 +27,16 @@
     </ng-template>
     <ng-template #body let-u>
       <tr>
-        <td class="text-surface-100">{{ u.displayName }}</td>
-        <td class="text-caption text-surface-300" dir="ltr">{{ u.username }}</td>
-        <td class="text-caption text-surface-300">{{ roleName(u) }}</td>
-        <td class="text-caption text-surface-300">
+        <td class="text-surface-100" [attr.data-label]="'staff.displayName' | transloco">
+          {{ u.displayName }}
+        </td>
+        <td class="text-caption text-surface-300" [attr.data-label]="'staff.username' | transloco">
+          <span dir="ltr">{{ u.username }}</span>
+        </td>
+        <td class="text-caption text-surface-300" [attr.data-label]="'staff.role' | transloco">
+          {{ roleName(u) }}
+        </td>
+        <td [attr.data-label]="'staff.specialty' | transloco" class="text-caption text-surface-300">
           <span class="flex flex-wrap gap-1">
             @for (s of specialties(u); track s) {
               <app-specialty-tag [specialty]="s" />
@@ -35,7 +45,7 @@
             }
           </span>
         </td>
-        <td>
+        <td [attr.data-label]="'common.status' | transloco">
           <app-status-tag [tone]="u.active ? 'success' : 'neutral'">{{
             (u.active ? 'common.active' : 'common.inactive') | transloco
           }}</app-status-tag>

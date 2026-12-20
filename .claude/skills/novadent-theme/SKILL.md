@@ -41,7 +41,8 @@ templates never need scheme-conditional classes.
 ## Typography
 
 - **IBM Plex Sans everywhere** (IBM Plex Sans Arabic in Arabic), weights 400, 500, 600. No serif, no
-  mono, nothing thinner than 400.
+  mono, nothing thinner than 400. The one exception is the clinic's logo, which keeps its own type
+  (Montserrat, Cairo, Open Sans: `font-logo*` tokens) inside `app-clinic-logo` only.
 - **Text is large by default**, with no size setting. Sizes are role tokens, never `text-[Npx]`:
   `text-fine` 11, `text-meta` 13, `text-caption` 15, `text-ui` 16, `text-ui-lg` 17, `text-body` 19
   (exact values in `styles.css`). Only page titles and print pages stay arbitrary.
@@ -65,6 +66,26 @@ templates never need scheme-conditional classes.
 - Long text inputs grow from one line to three: `rows="1" [autoResize]="true"` and `grow-3-lines`.
 - Wide tables must fit at 1400px without hidden columns. If they do not, put secondary values under
   the main one in the same cell.
+
+## Every screen is responsive
+
+Every page and dialog must work from a phone (390px) to a wide desktop, in French and in Arabic.
+Check new UI at 390, 768 and 1024 as well as on desktop.
+
+- **Nothing scrolls sideways** and nothing is cut off. The one exception is the odontogram, which
+  keeps its size and scrolls inside its own box so teeth stay big enough to tap.
+- **Tables turn into cards** when they do not fit: `styleClass="table-stack"` (cards below 640px of
+  table width) or `"table-stack table-stack-wide"` (below 800px, for many columns), and
+  `[attr.data-label]="'key' | transloco"` on every cell under a column header (`data-label=""` for a
+  value without a header). It is a container query, so it follows the room the table has, not the
+  window. Keep `dir="auto"` on the text inside a cell, never on the `td`: it would flip the label.
+- **Titles and names wrap**, never truncate: page titles, patient names, the Arabic name under the
+  Latin one. File numbers and amounts do not break (`whitespace-nowrap`).
+- Rows of tabs, segmented buttons and toolbars wrap (`flex-wrap`) instead of scrolling.
+- The agenda: the week stacks its days below `md`; the month keeps its seven columns and shows how
+  many rendez-vous a day holds instead of the chips.
+- A control that has no room on a phone gets a way in that does: the top bar's patient search is
+  a search icon linking to `/patients` below `md`.
 
 ## Showing data
 
@@ -104,9 +125,15 @@ templates never need scheme-conditional classes.
 - PrimeIcons (`pi pi-*`). An icon-only button always has an `ariaLabel`. Directional icons already
   mirror in RTL (`styles.css`).
 - Motion: `animate-fade-in-up` for content that appears. No new keyframes without need.
-- The app mark is the N in a rounded teal square (`frontend/public/favicon.svg`, sidebar, sign-in).
-  `frontend/public/logo.svg` and `logo.png` are the clinic's logo (navy tooth, crescent and star on
-  pale blue), used on the ordonnance and the receipt only. Copy either, never redraw them.
+- **The logo is Novadent's**, from the user's design canvas "Novadent logo": a tooth in a navy to
+  cyan gradient, crossed by a pink swoosh, with a star. `frontend/public/logo.svg` is that mark alone
+  (sidebar, ordonnance, receipt); `favicon.svg` is the mark on a white tile; `shared/ui/clinic-logo`
+  is the full lockup (Arabic name, mark, "Novadent", "Clinique Dentaire", taglines), sized by its
+  font-size in `em`, on the sign-in page. Its words are artwork, not translated. It is drawn for
+  white: show it on `bg-logo-ground`, in both colour schemes, with its `logo-*` colour tokens. Copy
+  it, never redraw it.
+- **Sign-in**: the form on the start side, the logo on a white panel on the end side. Below desktop
+  width (`lg`) the logo panel is hidden: the form alone.
 
 ## i18n, RTL and copy
 

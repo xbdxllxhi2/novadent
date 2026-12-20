@@ -132,9 +132,11 @@
 
   @case ('week') {
     <div class="overflow-x-auto rounded-xl border border-surface-700 bg-surface-900">
-      <div class="grid min-w-[840px] grid-cols-7 divide-x divide-surface-800">
+      <div
+        class="grid grid-cols-1 divide-y divide-surface-800 md:min-w-[840px] md:grid-cols-7 md:divide-x md:divide-y-0"
+      >
         @for (cell of cells(); track cell.iso) {
-          <div class="flex min-h-[320px] flex-col" [class.bg-primary/5]="cell.isToday">
+          <div class="flex flex-col md:min-h-[320px]" [class.bg-primary/5]="cell.isToday">
             <button
               type="button"
               class="flex items-baseline gap-1.5 border-b border-surface-700 px-2 py-2 text-start hover:bg-surface-800"
@@ -197,18 +199,20 @@
 
   @case ('month') {
     <div class="overflow-x-auto rounded-xl border border-surface-700 bg-surface-900">
-      <div class="grid min-w-[840px] grid-cols-7 border-b border-surface-700">
+      <div class="grid grid-cols-7 border-b border-surface-700 md:min-w-[840px]">
         @for (cell of cells().slice(0, 7); track cell.iso) {
-          <div class="px-2 py-1.5 text-meta uppercase tracking-[0.5px] text-surface-400">
+          <div
+            class="truncate px-1 py-1.5 text-center text-meta uppercase tracking-[0.5px] text-surface-400 md:px-2 md:text-start"
+          >
             {{ cell.date | appDate: 'weekday' }}
           </div>
         }
       </div>
-      <div class="grid min-w-[840px] grid-cols-7">
+      <div class="grid grid-cols-7 md:min-w-[840px]">
         @for (cell of cells(); track cell.iso) {
           <button
             type="button"
-            class="flex min-h-[104px] flex-col items-stretch border-b border-e border-surface-800 p-1.5 text-start hover:bg-surface-800"
+            class="flex min-h-[56px] flex-col items-stretch border-b border-e border-surface-800 p-1.5 text-start hover:bg-surface-800 md:min-h-[104px]"
             [class.bg-primary/5]="cell.isToday"
             [class.opacity-50]="!cell.inMonth"
             (click)="openDay(cell.date)"
@@ -219,9 +223,16 @@
               [class.text-surface-200]="!cell.isToday"
               >{{ cell.date.getDate() }}</span
             >
+            <!-- On a phone a day only says how many appointments it holds; open it to see them. -->
+            @if (cell.items.length) {
+              <span
+                class="mx-auto mt-auto rounded-full bg-primary/12 px-1.5 text-meta font-semibold text-primary md:hidden"
+                >{{ cell.items.length }}</span
+              >
+            }
             @for (a of cell.items.slice(0, monthChips); track a.id) {
               <span
-                class="mb-1 flex min-w-0 flex-wrap items-center gap-x-1 text-meta"
+                class="mb-1 hidden min-w-0 md:flex flex-wrap items-center gap-x-1 text-meta"
                 [class.text-surface-100]="a.status !== 'cancelled'"
                 [class.text-surface-400]="a.status === 'cancelled'"
                 [class.line-through]="a.status === 'cancelled'"

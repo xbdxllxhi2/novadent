@@ -12,7 +12,7 @@ export interface NamedPatient {
 @Component({
   selector: 'app-patient-name',
   templateUrl: './patient-name.html',
-  host: { class: 'inline-flex min-w-0 items-baseline gap-2' },
+  host: { class: 'inline-flex min-w-0 flex-wrap items-baseline gap-x-2' },
 })
 export class PatientName {
   private readonly locale = inject(LocaleStore);
