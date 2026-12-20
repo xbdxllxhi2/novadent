@@ -16,16 +16,16 @@
 @theme {
   --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', system-ui, sans-serif;
 
-  /* The clinic's logo (shared/ui/clinic-logo, public/logo.svg): its own colours and type, drawn on
-     white in both schemes, so none of these is overridden under .dark. Nothing else uses them. */
+  /* The clinic's logo (shared/ui/clinic-logo, clinic-mark): its own type, and its own colours, one
+     set per scheme (--logo-* below). Nothing else uses them. */
   --font-logo: 'Montserrat', Arial, sans-serif;
   --font-logo-arabic: 'Cairo', Arial, sans-serif;
   --font-logo-text: 'Open Sans', Arial, sans-serif;
-  --color-logo-navy: #143a8c;
-  --color-logo-blue: #1f5fc4;
-  --color-logo-cyan: #1dabcb;
-  --color-logo-swash: #22b4c9;
-  --color-logo-ground: #ffffff;
+  --color-logo-navy: var(--logo-navy);
+  --color-logo-blue: var(--logo-blue);
+  --color-logo-cyan: var(--logo-cyan);
+  --color-logo-swash: var(--logo-swash);
+  --color-logo-ground: var(--logo-ground);
 
   --animate-fade-in-up: fade-in-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 
@@ -55,6 +55,41 @@
   --color-success: var(--p-green-400);
   --color-warn: var(--p-orange-400);
   --color-info: var(--p-sky-400);
+}
+
+/* The logo's colours. Light: the colours of the design. Dark: the same hues, lightened to read on the
+   dark surfaces. Paper is white, so a .print-sheet keeps the light set in both schemes. Plain
+   variables, so the inline mark (stop-color, fill) can read them too. */
+:root,
+.print-sheet {
+  --logo-navy: #143a8c;
+  --logo-blue: #1f5fc4;
+  --logo-cyan: #1dabcb;
+  --logo-swash: #22b4c9;
+  --logo-ground: #ffffff;
+  --logo-tooth-1: #173a96;
+  --logo-tooth-2: #1e5fc2;
+  --logo-tooth-3: #21a6d8;
+  --logo-tooth-4: #2dcacb;
+  --logo-swoosh-1: #d4506e;
+  --logo-swoosh-2: #e57388;
+  --logo-swoosh-3: #f3a1ae;
+  --logo-star: #1f55b8;
+}
+.dark {
+  --logo-navy: #e3ebf8;
+  --logo-blue: #8eb2f0;
+  --logo-cyan: #4ccbe3;
+  --logo-swash: #4ccbe3;
+  --logo-ground: var(--p-surface-900);
+  --logo-tooth-1: #5d87e6;
+  --logo-tooth-2: #4f90e8;
+  --logo-tooth-3: #36b6e2;
+  --logo-tooth-4: #42d6d3;
+  --logo-swoosh-1: #e3647f;
+  --logo-swoosh-2: #ec8296;
+  --logo-swoosh-3: #f5aab6;
+  --logo-star: #7ea6f2;
 }
 
 @keyframes fade-in-up {

@@ -30,6 +30,9 @@ templates never need scheme-conditional classes.
 | Primary | `bg-primary`, `text-primary` | `#237A78` | `#7CC8C2` |
 | Status | `text-danger`, `-success`, `-warn`, `-info` | 500s | 400s |
 
+- **Everything exists in both schemes, light and dark**, with no exception: pages, dialogs, the logo,
+  images and illustrations. Nothing stays light in dark mode (no white panel, no white tile) except
+  paper (print pages). Look at every change in both before calling it done.
 - Dark mode is the `.dark` class on `<html>`. Never write `dark:` for a color.
 - In raw CSS, keyframes and arbitrary values use `var(--p-primary-color)`, `var(--p-surface-700)`:
   `var(--color-*)` does not exist at runtime.
@@ -126,12 +129,14 @@ Check new UI at 390, 768 and 1024 as well as on desktop.
   mirror in RTL (`styles.css`).
 - Motion: `animate-fade-in-up` for content that appears. No new keyframes without need.
 - **The logo is Novadent's**, from the user's design canvas "Novadent logo": a tooth in a navy to
-  cyan gradient, crossed by a pink swoosh, with a star. `frontend/public/logo.svg` is that mark alone
-  (sidebar, ordonnance, receipt); `favicon.svg` is the mark on a white tile; `shared/ui/clinic-logo`
-  is the full lockup (Arabic name, mark, "Novadent", "Clinique Dentaire", taglines), sized by its
-  font-size in `em`, on the sign-in page. Its words are artwork, not translated. It is drawn for
-  white: show it on `bg-logo-ground`, in both colour schemes, with its `logo-*` colour tokens. Copy
-  it, never redraw it.
+  cyan gradient, crossed by a pink swoosh, with a star. `shared/ui/clinic-mark` is that mark alone,
+  inline (sidebar, ordonnance, receipt); `shared/ui/clinic-logo` is the full lockup (Arabic name,
+  mark, "Novadent", "Clinique Dentaire", taglines), sized by its font-size in `em`, on the sign-in
+  page. Its words are artwork, not translated. Its colours are the `--logo-*` variables in
+  `styles.css`: the design's colours in light, the same hues lightened in dark, and the light set on
+  a `.print-sheet`. Its ground is `bg-logo-ground` (white in light, a card surface in dark).
+  `favicon.svg` is the mark on a white tile, which reads on light and dark browser tabs. Copy the
+  drawing, never redraw it.
 - **Sign-in**: the form on the start side, the logo on a white panel on the end side. Below desktop
   width (`lg`) the logo panel is hidden: the form alone.
 
@@ -152,6 +157,7 @@ Check new UI at 390, 768 and 1024 as well as on desktop.
 2. "What is this for?" usually means the element must justify itself or go. Answer, then offer to
    remove it.
 3. A correction on one screen is a rule: look for the same thing on the others.
-4. Check in a real browser, for **every role** concerned, with an empty clinic and with data, and
-   read the console. Look at the screenshot itself, not only at the script's result.
+4. Check in a real browser, for **every role** concerned, with an empty clinic and with data, in
+   **light and dark**, and read the console. Look at the screenshot itself, not only at the script's
+   result.
 5. When the user states a new preference, add it here.

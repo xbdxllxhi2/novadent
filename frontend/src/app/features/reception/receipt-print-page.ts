@@ -12,13 +12,14 @@ import { StaffBackend } from '../../domain/staff/staff-backend';
 import type { ClinicSettings } from '../../domain/staff/staff.model';
 import { StaffStore } from '../../domain/staff/staff.store';
 import { AppDatePipe } from '../../shared/ui/app-date.pipe';
+import { ClinicMark } from '../../shared/ui/clinic-mark';
 import { MoneyPipe } from '../../shared/ui/money.pipe';
 import { PhonePipe } from '../../shared/ui/phone.pipe';
 
 /** Printable receipt of one payment. Amounts only, nothing clinical: the desk hands it over. */
 @Component({
   selector: 'app-receipt-print-page',
-  imports: [TranslocoModule, Button, AppDatePipe, MoneyPipe, PhonePipe],
+  imports: [TranslocoModule, Button, AppDatePipe, MoneyPipe, PhonePipe, ClinicMark],
   templateUrl: './receipt-print-page.html',
   host: { class: 'block min-h-full bg-surface-950 print:bg-white' },
 })

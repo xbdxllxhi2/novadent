@@ -11,12 +11,13 @@ import { StaffBackend } from '../../domain/staff/staff-backend';
 import type { ClinicSettings } from '../../domain/staff/staff.model';
 import { StaffStore } from '../../domain/staff/staff.store';
 import { AppDatePipe } from '../../shared/ui/app-date.pipe';
+import { ClinicMark } from '../../shared/ui/clinic-mark';
 import { PhonePipe } from '../../shared/ui/phone.pipe';
 
 /** Printable prescription, outside the shell. Tauri later prints this route; never window.open. */
 @Component({
   selector: 'app-prescription-print-page',
-  imports: [TranslocoModule, Button, AppDatePipe, PhonePipe],
+  imports: [TranslocoModule, Button, AppDatePipe, PhonePipe, ClinicMark],
   templateUrl: './prescription-print-page.html',
   host: { class: 'block min-h-full bg-surface-950 print:bg-white' },
 })

@@ -4,6 +4,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { AuthStore } from '../../core/auth/auth.store';
 import type { Permission } from '../../core/auth/permission.model';
 import { ClinicSettingsStore } from '../../domain/staff/clinic-settings.store';
+import { ClinicMark } from '../../shared/ui/clinic-mark';
 import { SETTINGS_PERMISSIONS } from '../settings/settings-links';
 
 interface NavItem {
@@ -39,7 +40,7 @@ const NAV_ITEMS: NavItem[] = [
 
 @Component({
   selector: 'app-sidebar-nav',
-  imports: [RouterLink, RouterLinkActive, TranslocoModule],
+  imports: [RouterLink, RouterLinkActive, TranslocoModule, ClinicMark],
   templateUrl: './sidebar-nav.html',
   host: { class: 'flex h-full flex-col' },
 })
